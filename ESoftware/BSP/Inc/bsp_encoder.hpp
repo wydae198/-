@@ -38,11 +38,18 @@ public:
      */
     void Update(float dt_s);
 
-    /** @brief 回读滤波后的转速，rev/min（电机轴）。 */
+    /** @brief 回读滤波后的转速，rev/min（输出轴，已含 counts_per_rev 里的减速比）。 */
     float GetRpm(void) const { return rpm_; }
 
     /** @brief 清掉滤波状态并把计数器归零，用于重新标定或换向调试。 */
     void Reset(void);
+
+    /**
+     * @brief 这一路有没有接到真实定时器。
+     *
+     * board.cpp 里还没接线的占位实例，htim 是 nullptr，本函数返回 false。
+     */
+    bool IsReady(void) const { return htim_ != nullptr; }
 
 private:
     TIM_HandleTypeDef* htim_; /**< 编码器定时器 */

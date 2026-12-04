@@ -49,6 +49,7 @@ file(GLOB_RECURSE USER_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/Tool/Src/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/Application/Src/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Src/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/SelfTest/Src/*.cpp"
 )
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${USER_SOURCES})
@@ -59,7 +60,23 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Application/Inc
     Algorithm/Inc
     Tool/Inc
+    SelfTest/Inc
 )
+
+# ---------------- 固件模式 ----------------
+# 改下面这一行，然后直接重新编译。构建系统检测到本文件变化会自动重新 configure，
+# 只重编 app_runtime.cpp 一个 TU 再链接，实测约 0.6 秒。
+#   ON  = 自检固件：上电跑一遍硬件自检 → 串口打报告 → 停机，底盘/机械臂/任务流程不执行
+#   OFF = 正式固件：完整业务流程
+# 这里刻意用普通变量 set()，不用 option()：option 只在缓存里没有该项时才写默认值，
+# 已经 configure 过的构建目录会一直沿用旧缓存，改文件里的 ON/OFF 将毫无效果（踩过）。
+set(SELFTEST OFF)
+
+if(SELFTEST)
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE APP_SELFTEST=1)
+else()
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE APP_SELFTEST=0)
+endif()
 
 # 嵌入式 C++ 常规裁剪：异常与 RTTI 会带来大量 Flash 与运行时开销，本项目不需要
 target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE

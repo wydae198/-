@@ -9,8 +9,8 @@ STM32F407VET6 控制框架。CubeMX 生成底层（HAL + FreeRTOS，C），业�
 
 | 项 | 值 |
 | :-- | :-- |
-| 用户代码 | 36 个文件 / 2889 行（非空行，约 40% 是 Doxygen 注释） |
-| 占用 | `.text 28724` / `.data 16` / `.bss 21808`，FLASH 5.48%、RAM 16.65% |
+| 用户代码 | 45 个文件 / 3837 行（非空行，约 40% 是 Doxygen 注释），其中 `SelfTest/` 占 9 文件 / 922 行 |
+| 占用 | 正式版 `.text 28704` / `.data 16` / `.bss 21792`（FLASH 5.48%、RAM 16.64%）；自检版 `.text 31228` / `.bss 21744`（FLASH 5.96%） |
 | 工具链 | `arm-none-eabi-gcc`，CMake Preset `Debug`（`-Og -g3`）/ `Release`（`-O2 -g0`） |
 | 节拍 | 单个 10 ms 控制任务，任务状态机按 5 分频（20 Hz） |
 | 告警 | `-Wall -Wextra` 零告警（生成代码除外） |
@@ -34,6 +34,7 @@ STM32F407VET6 控制框架。CubeMX 生成底层（HAL + FreeRTOS，C），业�
 - [11. 当前进度与待办](#11-当前进度与待办)
 - [12. 待决策](#12-待决策)
 - [13. 多人协作](#13-多人协作)
+- [14. 给调试硬件的队友](#14-给调试硬件的队友)
 
 ---
 
@@ -76,6 +77,7 @@ Motor520/
 ├── Algorithm/        纯算法。零硬件依赖，可以搬到 PC 上单测
 ├── Application/      业务层：底盘、机械臂、任务、视觉、上位机协议
 ├── Tool/             调试工具。只依赖 BSP
+├── SelfTest/         上板自检固件。CMakeLists 里 SELFTEST=ON 时整份固件变成硬件自检
 │
 ├── docs/             设计文档
 │   └── 项目结构.md    架构、依赖、完成度、路线（比本文件详细）
@@ -86,7 +88,7 @@ Motor520/
 
 ### 1.1 每个文件做什么
 
-**`BSP/` — 外设驱动（12 文件 / 876 行）**
+**`BSP/` — 外设驱动（12 文件 / 889 行）**
 
 | 文件 | 类 | 一句话 | 状态 |
 | :-- | :-- | :-- | :-- |
@@ -113,7 +115,7 @@ Motor520/
 | `odometer.hpp/.cpp` | 积分中值法航迹推算 | 完整 |
 | `pid.hpp/.cpp` | 位置式 / 增量式双模式 PID | 完整，**未接线** |
 
-**`Application/` — 业务层（13 文件 / 1353 行）**
+**`Application/` — 业务层（13 文件 / 1366 行）**
 
 | 文件 | 一句话 | 状态 |
 | :-- | :-- | :-- |
@@ -131,6 +133,18 @@ Motor520/
 | 文件 | 一句话 |
 | :-- | :-- |
 | `vofa_plot.hpp/.cpp` | VOFA+ JustFloat 上报，1~8 通道 |
+
+**`SelfTest/` — 上板自检（9 文件 / 922 行）**
+
+| 文件 | 一句话 |
+| :-- | :-- |
+| `self_test_config.hpp` | 唯一的参数表：转速、容差、每段动作时长、串口回环开关 |
+| `self_test.hpp/.cpp` | 用例表 + `SelfTest_Init/Run/Halt`，是自检固件对外的全部入口 |
+| `test_report.hpp/.cpp` | 串口报告：`Report_Check` / `Report_Value` / `Report_Skip` / 汇总行 |
+| `test_algorithm.cpp` | 麦轮逆解、正解往返、里程计直行与自转，13 条断言 |
+| `test_motion.cpp` | 四轮 + 五关节逐个驱动；接线的轮子出 4 条断言，没接线的报 `skip` |
+| `test_gpio.cpp` | 读 5 个限位电平打成掩码，不断言（需要人按一下开关） |
+| `test_uart.cpp` | 只测发送链路能否恢复 READY；可选自发自收回环 |
 
 ---
 
@@ -153,6 +167,7 @@ Motor520/
       │                  ▼
       │              HAL / CMSIS
       └──────▶ Tool (C++) ──▶ BSP
+      └──────▶ SelfTest (C++) ──▶ Instance / BSP / Algorithm   仅 SELFTEST=ON 时参与
 ```
 
 **依赖只能向下。** 五条硬规则：
@@ -190,6 +205,9 @@ Motor520/
 | `vision.hpp` | `app_config.hpp`、`bsp_uart.hpp`、`cmsis_os2.h` | |
 | `command.hpp` | `arm.hpp`、`chassis.hpp`、`mission.hpp`、`bsp_uart.hpp` | |
 | `vofa_plot.hpp` | `bsp_uart.hpp` | |
+| `SelfTest/Inc/self_test.hpp` | `<cstdint>`、`cmsis_os2.h` | 只有三个入口声明 |
+| `SelfTest/Inc/test_report.hpp` | `bsp_uart.hpp` | 报告直接写串口，不经队列 |
+| `SelfTest/Src/test_motion.cpp` | `board.hpp`、`bsp_encoder.hpp`、`bsp_stepper.hpp`、`self_test_config.hpp` | 部位表直接取全局实例 |
 | `Core/Src/freertos.c` | `FreeRTOS.h`、`task.h`、`cmsis_os2.h`、`main.h`、`app_runtime.h` | **唯一的 C → C++ 边** |
 
 ### 2.3 C 与 C++ 的桥
@@ -346,6 +364,18 @@ clang-format -i <改过的文件>       # 排版交给工具，不要手对空�
 2. 新增的数字有没有命名？有没有写进 `app_config.hpp` 而不是散在 `.cpp` 里？
 3. 有没有为了"让它别崩"而加判空？（见 [4.3](#43-校验的边界)）
 
+### 4.9 自检代码的边界
+
+自检固件和正式固件共用一份源码，靠 `CMakeLists.txt` 里的一行 `set(SELFTEST ON/OFF)` 切换（真正传给编译器的宏名是 `APP_SELFTEST`）。三条规矩：
+
+| # | 规矩 | 为什么 |
+| :-- | :-- | :-- |
+| 1 | 自检代码只放 `SelfTest/`，**业务层不许 include 它** | `app_runtime.cpp` 里只有两处 `#if APP_SELFTEST`，其余文件一行都不认识自检 |
+| 2 | 判断"这个部位有没有接线"用 `IsReady()`，**不要写接线清单** | 清单会和 `board.cpp` 漂移；`IsReady()` 读的就是真实句柄 |
+| 3 | 自检里**不要调 `Board_Init()`** | 它会把 13 个未接线对象一起 `Init()`，自检第一个用例都跑不到就 HardFault |
+
+正式版里自检代码被 `#if` 整段裁掉，`nm` 查不到 `SelfTest_*` 符号——所以自检逻辑再怎么写，也不会进比赛固件的 Flash。
+
 ---
 
 ## 5. 命名详解
@@ -368,7 +398,7 @@ k   ControlPeriod   Ms          编译期常量 + 单位
 | 成员变量 | `snake_case` + **尾下划线** | `target_rpm_`、`stall_frames_` |
 | 常量 | `k` 前缀 + `PascalCase` | `kWheelCount`、`kControlPeriodMs` |
 | 全局对象 | `g_` 前缀 | `g_stepper`、`g_uart` |
-| 文件内静态 | `s_` 前缀 | `s_chassis`、`s_cmd_queue` |
+| 文件内静态 | `s_` 前缀 | `s_chassis`、`s_mission` |
 | 宏 | 全大写 | `MOTOR_TIM`、`UART_INSTANCE` |
 | include guard | `__` + 文件名大写 | `__CHASSIS_HPP` |
 | 局部变量 / 参数 | `snake_case`，无前缀 | `dt_s`、`target` |
@@ -445,14 +475,13 @@ k   ControlPeriod   Ms          编译期常量 + 单位
 | `g_display` | `Display` | 车载显示屏 |
 
 > `g_imu_uart` 是**串口**，`g_imu` 是**设备**。两个不同的东西，别混。
+>
+> 唯一的例外是 `g_selftest_rx_queue`（定义在 `SelfTest/Src/self_test.cpp`）：它只存在于自检模式，装自检自己的接收队列，不属于板级装配。
 
 ### 5.5 文件内静态（`s_`，定义在 `app_runtime.cpp`）
 
 | 名字 | 类型 | 是什么 |
 | :-- | :-- | :-- |
-| `s_cmd_queue` | `osMessageQueueId_t` | 上位机命令队列，元素是 `Uart::Frame` |
-| `s_vision_queue` | `osMessageQueueId_t` | 视觉帧队列 |
-| `s_imu_queue` | `osMessageQueueId_t` | 姿态帧队列 |
 | `s_chassis` | `Chassis` | 唯一底盘实例 |
 | `s_arm` | `Arm` | 唯一机械臂实例 |
 | `s_vision` | `Vision` | 唯一视觉实例 |
@@ -460,6 +489,8 @@ k   ControlPeriod   Ms          编译期常量 + 单位
 | `s_router` | `CommandRouter` | 命令分发器 |
 | `s_telemetry[6]` | `float` | VOFA+ 上报缓冲 |
 | `s_shown_code[9]` | `char` | 已显示过的任务码，用于去重 |
+
+> 三个队列**不是静态量**：在 `App_Init()` 里创建后，句柄当场交给 `Board_Init()` 和各自对象，工程里不留全局副本——否则自检模式下会多出三个「未使用」的变量。
 
 ### 5.6 常量
 
@@ -724,14 +755,57 @@ cmake --build --preset Debug  # 编译
 - `add_executable(${CMAKE_PROJECT_NAME})` 必须保持**无参**。若 IDE 往里塞源文件，删掉。
 - C++ 裁剪：`-fno-exceptions -fno-rtti -fno-threadsafe-statics`。
 
+### 自检固件（上板跑一遍硬件）
+
+**切换方式：改 `CMakeLists.txt` 第 73 行的开关，然后直接重新编译。** 不需要传 `-D`，也不需要第二个构建目录——CMake 检测到本文件变化会自动重新 configure，只重编 `app_runtime.cpp` 一个 TU 再链接，实测 1.5 秒。
+
+```cmake
+set(SELFTEST OFF)   # ON = 自检固件；OFF = 正式固件
+```
+
+```bash
+cmake --build --preset Debug      # 当前是哪种模式，产物都是 build/Debug/Motor520.elf
+```
+
+同一份源码、同一个目标、同一个构建目录，只是宏不同：
+
+| `set(SELFTEST ...)` | FLASH | `.text` | `.bss` | 行为 |
+| :-- | --: | --: | --: | :-- |
+| `OFF`（正式） | 28,728 B | 28,704 | 21,792 | 底盘 / 机械臂 / 任务流程；未接线时会在 `Board_Init()` HardFault |
+| `ON`（自检） | 31,252 B | 31,228 | 21,744 | 上电跑一遍自检 → 打报告 → `SelfTest_Halt()` 停机 |
+
+> 为什么用普通变量 `set()` 而不是 `option()`：`option()` 只在缓存为空时写默认值，已经 configure 过的构建目录会一直沿用旧缓存，改文件里的 ON/OFF 毫无效果。这个坑本工程踩过一次，注释里留了记录。
+
+烧进去后上电就是一次自检：`App_Init()` 只初始化被测试的外设（绕开会 HardFault 的 `Board_Init()`），控制任务第一句跑 `SelfTest_Run()`，打完报告 `SelfTest_Halt()` 停在死循环里，不再进控制循环。
+
+```
+== algorithm
+   ok   13/13
+== gpio
+  limit bits=0x1F
+  ...
+== motion
+  >> wheel lf forward
+  wheel lf fwd=10.0 rev=-10.0
+   ok   4/4
+  skip wheel rf (no timer)
+  ...
+SELFTEST pass=4 fail=0 skip=8
+```
+
+- `SELFTEST` 默认 `OFF`，正式构建行为与原工程一致；
+- `skip` 不是失败：表示这个部位还没接线，`pass` 只统计真正跑了的用例；
+- 所有可调参数在 `SelfTest/Inc/self_test_config.hpp`，报告格式与加用例方法见 `SelfTest/README.md`。
+
 ### 格式化
 
 ```bash
 clang-format -i Application/**/*.cpp Application/**/*.hpp Algorithm/**/*.cpp \
-  Algorithm/**/*.hpp BSP/**/*.cpp BSP/**/*.hpp Instance/**/*.cpp Instance/**/*.hpp Tool/**/*.cpp
+  Algorithm/**/*.hpp BSP/**/*.cpp BSP/**/*.hpp Instance/**/*.cpp Instance/**/*.hpp \
+  Tool/**/*.cpp SelfTest/**/*.cpp SelfTest/**/*.hpp
 ```
 
-**只格式化这五个目录。** `Core/`、`Drivers/`、`Middlewares/` 是生成代码，动了会跟下次生成打架。
+**只格式化这六个目录。** `Core/`、`Drivers/`、`Middlewares/` 是生成代码，动了会跟下次生成打架。
 
 要点：Allman 大括号、4 空格、120 列、指针贴类型、构造初始化列表一行一个、成员尾注释成列对齐。
 
@@ -790,6 +864,7 @@ clang-format -i Application/**/*.cpp Application/**/*.hpp Algorithm/**/*.cpp \
 - BSP 全部外设（除 `Display`）
 - Algorithm 全部实现（麦轮正逆解、里程计）
 - VOFA+ 6 通道上报
+- 上板自检固件（`CMakeLists.txt` 里 `set(SELFTEST ON)`）：4 组用例、18 条断言、`skip` 语义，见 [8 节](#自检固件上板跑一遍硬件)
 
 **TODO（框架就位，逻辑待填）**
 
@@ -811,6 +886,7 @@ clang-format -i Application/**/*.cpp Application/**/*.hpp Algorithm/**/*.cpp \
 6. `Error_Handler()` 是裸死循环，故障时无可观测信息。
 7. **IMU 解析了但没人用**：`Imu::Get()` 零调用，航向修正待做。
 8. **`Arm::settled_` 恒为 true**（`MoveJoint` 是空函数），上层别依赖它。
+9. **自检固件还没在实机上跑过**：首次烧写的预期是 `wheel lf` 4 条断言 + 8 个 `skip`，实测结果待记录；跑了之后把真实报告贴回本节。
 
 ---
 
@@ -857,3 +933,235 @@ clang-format -i <改过的文件>     # 排版交给工具，不要手对空格
 | 工具与 IDE | `.codex/`、`.idea/`、`.settings/`、`.vscode/`、`.cache/` |
 
 这些规则都在 `.gitignore` 里。新增构建目录或工具目录时补一行，用 `git check-ignore -v <路径>` 验证规则是否生效；**不要**把 `Core/`、`Drivers/`、`Middlewares/`、`cmake/stm32cubemx/`、`Motor520.ioc`、`.mxproject` 忽略掉，缺了它们工程配置不起来。
+
+---
+
+## 14. 给调试硬件的队友
+
+这一节写给「负责把每一个电机、每一个关节、整个底盘调通」的人。
+
+你写的不是产品代码，而是**验证产品代码能不能驱动真实硬件的代码**。所以规则和业务代码不同：允许慢、允许啰嗦、允许等人看；但**不允许为了"让它能跑"去改业务逻辑**。
+
+### 14.1 两种活，不要混
+
+| 活 | 改哪里 | 新建文件 |
+| :-- | :-- | :-- |
+| **A. 把某一路接线调通**（90% 的工作） | `Instance/Src/board.cpp` 的装配表；偶尔调 `SelfTest/Inc/self_test_config.hpp` | **不用** |
+| **B. 加一种新测试**（新部位、新协议、新玩法） | 新建 `SelfTest/Src/test_xxx.cpp` + 两处登记 | 要 |
+
+**A 类的完整闭环**，以右前轮为例：
+
+1. 打开 `Instance/Src/board.cpp`，找到 `g_stepper` 里结尾写着 `未接线` 的那一行：
+
+```cpp
+/* 右前 */ {nullptr, TIM_CHANNEL_1, kTimApb1ClockHz, GPIOE, GPIO_PIN_0, GPIOE, GPIO_PIN_1, kStepperStepsPerRev},
+```
+
+2. 在 CubeMX 里把对应定时器配成 PWM（PSC=0、ARR=65535、Pulse=0），生成代码；
+3. 把这行的 `nullptr` 等字段换成真实值；
+4. `CMakeLists.txt` 第 73 行改 `set(SELFTEST ON)`，`cmake --build --preset Debug`，烧写；
+5. 看串口报告：原来那行 `skip wheel rf (no timer)` 应该变成
+
+```
+  >> wheel rf forward
+  wheel rf fwd=10.0 rev=-10.0
+   ok   4/4
+```
+
+**一个部位从"未测"变成"已测"，只需要改一行装配。** 编码器同理，在 `g_encoder` 表里把 `nullptr` 换成工作在 Encoder Mode 的定时器。
+
+### 14.2 装配表每一列从哪来
+
+`Stepper` 八个参数（`BSP/Inc/bsp_stepper.hpp:43`）：
+
+| 参数 | 填什么 | 常见错误 |
+| :-- | :-- | :-- |
+| `pulse_tim` | 输出 STEP 的定时器句柄 | 两路共用同一个定时器 → 后设的覆盖前一个的 PSC/ARR，两个电机同速 |
+| `pulse_channel` | 该定时器的通道，`TIM_CHANNEL_1`~`4` | — |
+| `step_clock_hz` | **该定时器的计数时钟** | 填错 2 倍会导致实际转速差 2 倍 |
+| `dir_port` / `dir_pin` | 方向脚，**高电平为正向** | 装反了表现为方向相反，改这里或调换电机相线 |
+| `en_port` / `en_pin` | 使能脚，**低电平有效** | 接成高有效会表现为"上电就保持力矩、发命令反而松轴" |
+| `steps_per_rev` | 电机轴一圈脉冲数 = 整步 × 细分 | 驱动器拨码 8 细分而这里写 3200 → 实际转速差 2 倍 |
+
+**时钟值必须和定时器匹配**（`Instance/Src/board.cpp:26-33`）：
+
+| 定时器 | 挂在 | `step_clock_hz` |
+| :-- | :-- | :-- |
+| TIM1、TIM8、TIM9、TIM10、TIM11 | APB2 | `kTimApb2ClockHz` = 168 MHz |
+| TIM2、TIM3、TIM4、TIM5、TIM12、TIM13、TIM14 | APB1 | `kTimApb1ClockHz` = 84 MHz |
+
+> 现在 `g_arm_joint[5]` 五行都还写着 `kTimApb2ClockHz`，那是**占位**。你选好定时器后必须逐个改成对应时钟，否则转速会差 2 倍。
+
+`Encoder` 三个参数（`BSP/Inc/bsp_encoder.hpp:30`）：
+
+| 参数 | 填什么 |
+| :-- | :-- |
+| `htim` | 工作在 Encoder Mode（TI1 and TI2）的定时器 |
+| `counts_per_rev` | 输出轴一圈计数 = 线数 × 4 × 减速比。本车 = 11 × 4 × 30 = 1320 |
+| `lpf_alpha` | 一阶低通系数，0.3 起步；读数抖就调小，跟手不够就调大 |
+
+### 14.3 单位与量纲：这里错一次要查半天
+
+| 量 | 单位 | 说明 |
+| :-- | :-- | :-- |
+| `Stepper::SetSpeed(rpm)` | **电机轴** rev/min | 不是轮子转速 |
+| `Encoder::GetRpm()` | **输出轴（轮子）** rev/min | 因为 `counts_per_rev` 里已经乘了减速比 30 |
+| `kSelftestWheelMotorRpm` | 电机轴 300 | 与下一行的 10 必须始终满足 ×30 的关系 |
+| `kSelftestWheelRpm` | 轮子 10 | 断言用的期望值 |
+| `Chassis::SetVelocity` | mm/s、mm/s、rad/s | `vx` 向前、`vy` 向左、`omega` 逆时针为正 |
+| `kStepperStepsPerRev` | 步/圈（电机轴） | 3200 = 200 × 16 细分 |
+
+**最容易犯的错**：把 `SetSpeed(300)` 当成"轮子 300 rpm"。实际轮子只有 10 rpm。判据很简单——`kSelftestWheelMotorRpm / kSelftestWheelRpm` 应恒等于减速比 30。
+
+### 14.4 为什么采样窗口是 100 ms
+
+10 rpm（轮子）时，10 ms 内输出轴只转过 `1320 × 10/60 × 0.01 ≈ 2.2` 个计数，量化误差接近 45%；100 ms 有 22 个计数，误差降到 4.5%，再经 `lpf_alpha=0.3` 才够判 ±3 rpm。
+
+**所以不要调小 `kSelftestSampleMs`。** 改小以后读数会乱跳，你会误判成"编码器坏了"。
+
+### 14.5 驱动一个部位的固定动作
+
+```cpp
+encoder.Reset();                 /* 清掉上一次的转速与计数 */
+stepper.Enable(true);            /* EN 拉低，驱动器上力矩 */
+stepper.SetSpeed(rpm);           /* 电机轴 rpm，负值为反转 */
+
+uint32_t wake_tick = osKernelGetTickCount();
+for (uint32_t elapsed = 0U; elapsed < kSelftestMotionMs; elapsed += kSelftestTickMs)
+{
+    wake_tick += kSelftestTickMs;
+    osDelayUntil(wake_tick);     /* 绝对节拍，不用 osDelay */
+    /* 每 kSelftestSampleMs 采一次：dt 必须等于真实间隔 */
+}
+
+stepper.SetSpeed(0.0f);          /* 先停 */
+stepper.Enable(false);           /* 再松轴 */
+```
+
+三个必须遵守的点：
+
+1. **`Init()` 里默认 `Enable(false)`**，不显式 `Enable(true)` 电机不会转（EN 低有效，见 `bsp_stepper.cpp:67`）。
+2. **等待用 `osDelayUntil` 累加绝对时刻**，不用 `osDelay`。`Encoder::Update(dt_s)` 的 `dt` 必须等于两次调用的真实间隔，`osDelay` 会逐轮漂移，漂 10% 转速就偏 10%。
+3. **结束必须"先停再松轴"**。顺序反了会让电机带着惯性自由停下，位置读数不可信。
+
+### 14.6 常见故障对照表
+
+| 现象 | 大概率原因 | 怎么确认 |
+| :-- | :-- | :-- |
+| 打了 `>>` 但电机不动、也不响 | 驱动器 VM 没供电 / EN 极性反 / STEP 接错脚 | 万用表量 EN 脚是否为低；量 VM 是否有 12 V |
+| 电机嗡嗡响但不转 | 频率太高（起步就 300 rpm）或电流限太小 | 把 `kSelftestWheelMotorRpm` 降到 50 试 |
+| 转，但方向相反 | DIR 极性 | 改 `board.cpp` 里 dir/en 两脚，或调换电机一相 |
+| 编码器恒 0 | 定时器没配 Encoder Mode / 引脚 AF 错 / 编码器没供电 | 手转轮子，调试器看 `TIMx->CNT` 会不会变 |
+| 读数恰好差 30 倍 | 把 `SetSpeed` 当轮速用了 | 见 [14.3](#143-单位与量纲这里错一次要查半天) |
+| 读数恰好差 2 倍或 4 倍 | `step_clock_hz` 填错（APB1/APB2）/ 细分不符 | 见 [14.2](#142-装配表每一列从哪来) |
+| 读数乱跳 | 采样窗口太小 / 编码器线接触不良 / 没共地 | 把窗口改回 100 ms 再看 |
+| 只有 `wheel lf` 在动，其余全是 skip | 其余三路在 `board.cpp` 里还是 `nullptr` | 正常，按 [14.1](#141-两种活不要混) 逐路补 |
+| 上电就没反应、串口无输出 | 烧的是正式固件（`SELFTEST=OFF`），它在 `Board_Init()` 里 HardFault | 检查第 73 行开关 |
+
+### 14.7 加一组新用例
+
+三个位置，五行代码：
+
+**① 新建 `SelfTest/Src/test_xxx.cpp`**（`file(GLOB_RECURSE ... CONFIGURE_DEPENDS)` 会自动收集，`CMakeLists.txt` 不用改）
+
+```cpp
+#include "self_test.hpp"
+
+#include "board.hpp"
+#include "bsp_encoder.hpp"
+#include "bsp_stepper.hpp"
+#include "cmsis_os2.h"
+#include "self_test_config.hpp"
+#include "test_report.hpp"
+
+bool Test_Xxx(void)
+{
+    bool ok = true;
+
+    Stepper& stepper = g_stepper[kWheelLeftFront];
+    Encoder& encoder = g_encoder[kWheelLeftFront];
+
+    if (!stepper.IsReady() || !encoder.IsReady())
+    {
+        Report_Skip("wheel lf", "no timer or encoder");
+        return true;                 /* skip 不是失败，但会被单独计数 */
+    }
+
+    encoder.Reset();
+    stepper.Enable(true);
+    stepper.SetSpeed(kSelftestWheelMotorRpm);
+
+    uint32_t wake_tick = osKernelGetTickCount();
+    for (uint32_t elapsed = 0U; elapsed < kSelftestMotionMs; elapsed += kSelftestTickMs)
+    {
+        wake_tick += kSelftestTickMs;
+        osDelayUntil(wake_tick);
+
+        if (((elapsed + kSelftestTickMs) % kSelftestSampleMs) == 0U)
+        {
+            encoder.Update(static_cast<float>(kSelftestSampleMs) / 1000.0f);
+        }
+    }
+
+    stepper.SetSpeed(0.0f);
+    stepper.Enable(false);
+
+    const float rpm = encoder.GetRpm();
+    Report_Value("wheel lf", "rpm", rpm);
+    ok &= Report_CheckNamed("wheel lf", rpm > kSelftestMinRpm, "no rotation: check EN / VM / STEP wiring");
+
+    return ok;
+}
+```
+
+**② `SelfTest/Inc/self_test.hpp`** 加一行声明：`bool Test_Xxx(void);`
+
+**③ `SelfTest/Src/self_test.cpp:27` 的 `kCases[]`** 加一行：`{"xxx", Test_Xxx},`
+
+报告 API 一览（`SelfTest/Inc/test_report.hpp`）：
+
+| 函数 | 用途 |
+| :-- | :-- |
+| `Report_Check(ok, what)` | 无部位名的断言 |
+| `Report_CheckNamed(name, ok, what)` | 带部位名的断言，失败行自己说明是哪个部位 |
+| `Report_Value(name, label, value)` | 打一个观测值，不断言，例如 `  wheel lf fwd=10.0` |
+| `Report_Move(name, forward)` | 打 `  >> wheel lf forward`，告诉人现在该盯哪儿 |
+| `Report_Skip(name, reason)` | 没接线，报 `  skip wheel lf (no timer)` |
+| `Report_Note / NoteFloat1 / NoteText` | 纯打印，不计入断言 |
+
+写断言的规矩：
+
+- **一条断言只对应一类故障**，`what` 要写"看到这个说明什么"，例如 `"fwd: no rotation, check EN level and driver VM supply"`。
+- **不要用 `Report_Check(true, "...")` 当打印**，那会让报告显示"通过"而实际什么都没验。
+- **没接线就用 `Report_Skip`**，不要用 `Report_Check(true, ...)` 假装通过——`skip` 和 `pass` 在汇总行里是分开统计的，混了就看不出"这路其实没测"。
+
+### 14.8 上板顺序（照这个来，不要跳步）
+
+| 顺序 | 目标 | 怎么算过 |
+| --: | :-- | :-- |
+| 1 | 单个轮子：正转、反转、编码器读数 | 4 条断言全过，方向对，转速在 ±3 rpm 内 |
+| 2 | 其余三轮逐路补线 | 每补一路，报告里少一个 skip、多一组 4 条断言 |
+| 3 | 四轮同转 | 肉眼确认四个轮子转向一致（`kSelftestTickMs` 期间可以只看一组） |
+| 4 | 底盘运动学：前进、横移、自转 | 需要先实现 `Chassis::WriteWheels`，见 [11 节](#11-当前进度与待办) |
+| 5 | 单关节 → 全部关节 | 关节没有编码器，只能靠人看 `>>` 行 |
+| 6 | 五个限位 | 手按每个限位，看 `limit bits` 对应位翻转 |
+| 7 | 串口：视觉 / IMU | 接上模块后看 `uart` 组和 IMU 在线状态 |
+
+**第 1 步没通之前不要碰第 2 步。** 四路同时不转时，你分不清是"装配表全错"还是"这几路都接错"。
+
+### 14.9 交回来的东西
+
+调完一路，回来告诉三件事：
+
+1. **串口日志原文**：从 `SELFTEST begin` 到 `SELFTEST pass=... fail=... skip=...` 整段，不要只截失败那一行；
+2. **改了哪些文件**：`git diff --stat` 的输出即可；
+3. **物理现象**：例如"右前轮嗡嗡响但不转""手转轮子时 CNT 会变但发命令不动"。物理描述比"rf 不过"有用得多。
+
+### 14.10 提交前检查
+
+- [ ] `CMakeLists.txt:73` 是 `set(SELFTEST OFF)`（正式固件是默认态）
+- [ ] `cmake --build --preset Debug` 通过，FLASH 约 **28,728 B**
+- [ ] `arm-none-eabi-nm build/Debug/Motor520.elf | grep SelfTest` 为空
+- [ ] `git diff --stat` 里**不该有** `Application/`、`Algorithm/`、`BSP/` 的改动。如果有，说明你为了测试改了业务代码——把它拆出来单独提交并在提交信息里说明原因，不要混在测试提交里
+
+发现业务代码有 bug（比如 `Chassis::WriteWheels` 还是空函数）时：**不要就地改业务来让测试通过**。记进 [11 节](#11-当前进度与待办) 的待办，或者单独提一个 commit。
