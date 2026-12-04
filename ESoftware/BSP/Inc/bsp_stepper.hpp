@@ -67,6 +67,14 @@ public:
     /** @brief 回读最近一次下发的目标转速，不是实测转速。 */
     float GetTargetRpm(void) const { return target_rpm_; }
 
+    /**
+     * @brief 这一路有没有接到真实定时器。
+     *
+     * board.cpp 里还没接线的占位实例，pulse_tim 是 nullptr，本函数返回 false。
+     * 调用方据此跳过它，而不是在 nullptr 上硬调 Init() 换一个 HardFault。
+     */
+    bool IsReady(void) const { return pulse_tim_ != nullptr; }
+
 private:
     /** @brief 把 target_rpm_ 换算成「方向 + 脉冲周期」并写到硬件。 */
     void ApplyFrequency(void);

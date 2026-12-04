@@ -20,6 +20,7 @@
 #include "chassis.hpp"
 #include "command.hpp"
 #include "mission.hpp"
+#include "self_test.hpp"
 #include "vofa_plot.hpp"
 #include "vision.hpp"
 
@@ -28,10 +29,6 @@
 /* ============================ 全局装配 ============================ */
 /* 顺序：板级实例（board.cpp）→ 设备组合（底盘 / 臂）→ 任务层。
  * 这里只做「谁依赖谁」的接线，不放任何业务逻辑。 */
-
-static osMessageQueueId_t s_cmd_queue = nullptr;    /**< 上位机命令队列 */
-static osMessageQueueId_t s_vision_queue = nullptr; /**< 视觉帧队列 */
-static osMessageQueueId_t s_imu_queue = nullptr;    /**< 姿态帧队列 */
 
 static Chassis s_chassis{g_stepper, g_encoder};             /**< 四轮底盘 */
 static Arm s_arm{g_arm_joint, g_arm_limit};                 /**< 五轴机械臂 */
@@ -97,18 +94,27 @@ static void UpdateDisplay(void)
  */
 extern "C" void App_Init(void)
 {
-    s_cmd_queue = osMessageQueueNew(kCmdQueueDepth, sizeof(Uart::Frame), nullptr);
-    s_vision_queue = osMessageQueueNew(kVisionQueueDepth, sizeof(Uart::Frame), nullptr);
-    s_imu_queue = osMessageQueueNew(kImuQueueDepth, sizeof(Uart::Frame), nullptr);
+#if APP_SELFTEST
+    /* 自检模式：只初始化被测试的那几个外设。不走 Board_Init()——它会把视觉串口和
+     * IMU 串口一起初始化，而 board.cpp 里这两路现在是 nullptr，正式固件本来就
+     * 崩在这一步，自检固件必须先绕开它，否则一个用例都跑不到。 */
+    SelfTest_Init();
+#else
+    /* 三个队列只在初始化时用一次：句柄由 Board_Init 和各自的对象收下，
+     * 这里不留成员，省掉三个「只在自检模式下未使用」的静态变量。 */
+    const osMessageQueueId_t cmd_queue = osMessageQueueNew(kCmdQueueDepth, sizeof(Uart::Frame), nullptr);
+    const osMessageQueueId_t vision_queue = osMessageQueueNew(kVisionQueueDepth, sizeof(Uart::Frame), nullptr);
+    const osMessageQueueId_t imu_queue = osMessageQueueNew(kImuQueueDepth, sizeof(Uart::Frame), nullptr);
 
-    Board_Init(s_cmd_queue, s_vision_queue, s_imu_queue);
+    Board_Init(cmd_queue, vision_queue, imu_queue);
 
-    s_vision.Init(s_vision_queue);
-    s_router.Init(s_cmd_queue);
+    s_vision.Init(vision_queue);
+    s_router.Init(cmd_queue);
 
     s_chassis.Init();
     s_arm.Init();
     s_mission.Init();
+#endif
 }
 
 /**
@@ -119,6 +125,13 @@ extern "C" void App_Init(void)
  */
 extern "C" void App_ControlTaskLoop(void)
 {
+#if APP_SELFTEST
+    /* 自检模式：内核已经起来了，osDelay 可用。跑完所有用例、打印报告后停机，
+     * 不再进入下面的控制循环——底盘和机械臂在自检模式下没有被初始化。 */
+    SelfTest_Run();
+    SelfTest_Halt();
+#endif
+
     uint32_t wake_tick = osKernelGetTickCount();
     uint32_t tick = 0U;
 
