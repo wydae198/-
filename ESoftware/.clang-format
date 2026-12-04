@@ -1,0 +1,79 @@
+---
+# Motor520 代码格式约定
+#
+# 这份文件是「把现有代码的写法写下来」，不是「重新设计一套风格」。
+# 改动后请跑一遍：clang-format -i <文件>，并确认 diff 只有排版没有逻辑。
+
+Language: Cpp
+BasedOnStyle: LLVM
+
+# ---------- 缩进 ----------
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4      # public:/private: 与 class 关键字对齐
+IndentCaseLabels: false       # switch 的 case 不额外缩进
+IndentAccessModifiers: false
+
+# ---------- 行宽 ----------
+ColumnLimit: 120
+
+# ---------- 大括号：Allman，独占一行 ----------
+BreakBeforeBraces: Allman
+
+# ---------- 指针与引用贴着类型 ----------
+PointerAlignment: Left        # TIM_HandleTypeDef* htim_
+ReferenceAlignment: Left      # Chassis& chassis
+DerivePointerAlignment: false
+
+# ---------- 短语句：只有类内一行函数允许并成一行 ----------
+AllowShortFunctionsOnASingleLine: Inline   # float GetRpm(void) const { return rpm_; }
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortNamespacesOnASingleLine: false
+
+# ---------- 函数定义之间、访问修饰符之前各留一个空行 ----------
+SeparateDefinitionBlocks: Always
+EmptyLineBeforeAccessModifier: Always
+MaxEmptyLinesToKeep: 1
+
+# ---------- 对齐 ----------
+# 成员尾部的 /**< */ 排成一列。注意：这会把同一段里的所有尾注释对到最长那行，
+# 所以数据表不要用尾注释（会顶过 120 列被迫折行），改成行首注释。
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 0
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignAfterOpenBracket: Align         # 长参数表对齐到左括号之后
+AlignEscapedNewlines: Left
+AlignOperands: AlignAfterOperator
+
+# ---------- 参数换行：能塞几个塞几个，续行对齐左括号 ----------
+BinPackArguments: true
+BinPackParameters: true
+AllowAllParametersOfDeclarationOnNextLine: false
+AllowAllArgumentsOnNextLine: false
+
+# ---------- 构造函数初始化列表：一行一个 ----------
+PackConstructorInitializers: Never
+
+# ---------- include：顺序是手写的（标准库 → 项目头），不让工具重排 ----------
+SortIncludes: Never
+IncludeBlocks: Preserve
+
+# ---------- 其它 ----------
+SpaceBeforeParens: ControlStatements   # if (x) 有空格，Foo() 没有
+SpaceAfterCStyleCast: false
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+SpacesInAngles: false
+Cpp11BracedListStyle: true
+Standard: c++17
+FixNamespaceComments: false
+KeepEmptyLinesAtTheStartOfBlocks: false
+ReflowComments: false                  # 注释是手写的分段，不重排
+...

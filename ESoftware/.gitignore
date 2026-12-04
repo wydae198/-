@@ -1,0 +1,38 @@
+# ---------------- 构建产物 ----------------
+build/
+build*/
+.cache/
+compile_commands.json
+cmake-build-*/
+# ---------------- 编译中间文件 ----------------
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.su
+*.cyber
+*.bak
+*.obj
+
+# ---------------- CubeMX / 工具链 ----------------
+mx.scratch
+
+# ---------------- IDE ----------------
+.idea/
+.settings/
+.vscode/
+*.uvguix.*
+*.ioc.bak
+
+# ---------------- 日志 ----------------
+*.log
+
+#--user--
+.codex/
+Thumbs.db
+desktop.ini
+JLinkLog.txt
+*.uvguix.*
+*.uvoptx

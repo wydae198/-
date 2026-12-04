@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ClaudeCodeTabState">
+    <option name="tabSessions">
+      <map>
+        <entry key="0">
+          <value>
+            <TabSessionState>
+              <option name="projectPath" value="D:\Data\GC\-" />
+              <option name="provider" value="claude" />
+              <option name="cwd" value="D:\Data\GC\-" />
+              <option name="model" value="claude-sonnet-5" />
+              <option name="permissionMode" value="acceptEdits" />
+              <option name="claudeSupplierId" value="universal-claude-9fc14c78-de71-4f73-8cc6-3f8c9348e360" />
+              <option name="codexSupplierId" value="universal-codex-9fc14c78-de71-4f73-8cc6-3f8c9348e360" />
+              <option name="ompApprovalMode" value="" />
+              <option name="reviewTargetId" value="32d62d28-309e-469f-a76b-ad684d2e62c9" />
+            </TabSessionState>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
