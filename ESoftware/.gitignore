@@ -35,4 +35,6 @@ Thumbs.db
 desktop.ini
 JLinkLog.txt
 *.uvoptx
+#-- 主机单测本地产物 --
+test_radar_host/*.exe
 .idea

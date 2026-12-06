@@ -93,4 +93,15 @@ constexpr uint8_t kTaskCodeMaxLen = 8U;
 /** 超过这个时间没收到有效帧，视为视觉掉线，毫秒。 */
 constexpr uint32_t kVisionTimeoutMs = 500U;
 
+/* ============================ 雷达 ============================ */
+
+/** 本节点 ID，1～254。雷达模块按它过滤帧。 */
+constexpr uint8_t kRadarNodeId = 1U;
+
+/** 上电后要确认的工作区域，1 或 2；0 表示不选区。 */
+constexpr uint8_t kRadarZoneId = 1U;
+
+/** 雷达障碍结果的有效期，毫秒；超过就不该再拿来做避障决策。 */
+constexpr uint32_t kRadarResultMaxAgeMs = 1000U;
+
 #endif // __APP_CONFIG_HPP

@@ -78,6 +78,28 @@ else()
     target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE APP_SELFTEST=0)
 endif()
 
+# ---------------- 雷达模块 ----------------
+# ON  = 装配 USART6 雷达口并每拍跑 RadarClient::Poll()；需先接好 PC6/PC7
+# OFF = 只编译代码不启用（默认），现有上电流程不受影响
+# 与 SELFTEST 一样用普通变量 set()，改完直接重新 configure。
+set(RADAR_ENABLE OFF)
+
+# 一次性扫描探针：RADAR_ENABLE=ON 时，READY 后自动发一次 SCAN_ONCE 并把
+# 障碍坐标表打到上位机串口（调试用）。可以单独设 OFF 只保留链路、不自动扫描。
+set(RADAR_SCAN_PROBE ON)
+
+if(RADAR_ENABLE)
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE RADAR_ENABLE=1)
+else()
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE RADAR_ENABLE=0)
+endif()
+
+if(RADAR_SCAN_PROBE)
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE RADAR_SCAN_PROBE=1)
+else()
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE RADAR_SCAN_PROBE=0)
+endif()
+
 # 嵌入式 C++ 常规裁剪：异常与 RTTI 会带来大量 Flash 与运行时开销，本项目不需要
 target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti -fno-threadsafe-statics>
