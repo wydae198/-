@@ -40,8 +40,9 @@ public:
      * @param en_pin          使能 GPIO 引脚，低电平有效
      * @param steps_per_rev   一圈的脉冲数 = 整步数 × 细分，例如 200 × 16 = 3200
      */
-    Stepper(TIM_HandleTypeDef* pulse_tim, uint32_t pulse_channel, uint32_t step_clock_hz, GPIO_TypeDef* dir_port,
-            uint16_t dir_pin, GPIO_TypeDef* en_port, uint16_t en_pin, uint32_t steps_per_rev);
+    Stepper(TIM_HandleTypeDef* pulse_tim, uint32_t pulse_channel, uint32_t step_clock_hz,
+            GPIO_TypeDef* dir_port, uint16_t dir_pin, GPIO_TypeDef* en_port, uint16_t en_pin,
+            uint32_t steps_per_rev);
 
     /**
      * @brief 启动 PWM（此时没有脉冲）并关断驱动器。
