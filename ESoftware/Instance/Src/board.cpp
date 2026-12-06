@@ -26,14 +26,14 @@ constexpr uint32_t kStepperStepsPerRev = 3200U;
  * 定时器的计数时钟。168 MHz 主频、APB1 四分频、APB2 二分频时，
  * APB1 定时器得 84 MHz，APB2 定时器得 168 MHz。改时钟树必须同步改这两个数。
  */
-constexpr uint32_t kTimApb1ClockHz = 84000000U;  /**< TIM2~TIM7、TIM12~TIM14 */
+constexpr uint32_t kTimApb1ClockHz = 84000000U; /**< TIM2~TIM7、TIM12~TIM14 */
 constexpr uint32_t kTimApb2ClockHz = 168000000U; /**< TIM1、TIM8~TIM11 */
 
 /* ============================ 串口 ============================ */
 
-Uart g_uart{&huart1};        /**< 上位机，PA9 / PA10 */
+Uart g_uart{&huart1}; /**< 上位机，PA9 / PA10 */
 Uart g_vision_uart{nullptr}; /**< 未接线：视觉模块，待定 USART3 */
-Uart g_imu_uart{nullptr};    /**< 未接线：姿态模块，待定 UART4 */
+Uart g_imu_uart{nullptr}; /**< 未接线：姿态模块，待定 UART4 */
 
 Uart* const g_uarts[kUartCount] = {&g_uart, &g_vision_uart, &g_imu_uart};
 
@@ -62,6 +62,7 @@ Encoder g_encoder[kWheelCount] = {
     /* 右前 */ {nullptr, kEncoderCountsPerRev, kEncoderLpfAlpha},
     /* 左后 */ {nullptr, kEncoderCountsPerRev, kEncoderLpfAlpha},
     /* 右后 */ {nullptr, kEncoderCountsPerRev, kEncoderLpfAlpha},
+
 };
 
 /* ============================ 机械臂 ============================ */

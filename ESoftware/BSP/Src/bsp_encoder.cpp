@@ -40,11 +40,12 @@ void Encoder::Init(void)
  */
 void Encoder::Update(float dt_s)
 {
-    const int16_t delta = static_cast<int16_t>(__HAL_TIM_GET_COUNTER(htim_));
+    const int16_t delta = __HAL_TIM_GET_COUNTER(htim_);
     __HAL_TIM_SET_COUNTER(htim_, 0);
 
     const float rpm_raw = static_cast<float>(delta) * 60.0f / (counts_per_rev_ * dt_s);
 
+    total_ += delta;
     /* 一阶低通：抑制低速时的计数抖动 */
     rpm_ += lpf_alpha_ * (rpm_raw - rpm_);
 }

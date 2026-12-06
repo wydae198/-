@@ -30,15 +30,17 @@ void SelfTest_Init(void);
  * 只能在任务上下文里调用：用例内部用 osDelay / osDelayUntil 计时。
  */
 void SelfTest_Run(void);
-
+/**
+ * @brief 跑功能测试
+ */
+void SelfTest_App(void);
 /**
  * @brief 停机。用例跑完后必须调用，让自检固件停在一个可观测的稳定状态，
  *        而不是掉回控制循环去驱动一个没有初始化的底盘。
  */
-[[noreturn]] void SelfTest_Halt(void);
 
 /** @brief 自检自己的接收队列，uart 用例从这里统计收到的帧。 */
-extern osMessageQueueId_t g_selftest_rx_queue;
+extern osMessageQueueId_t g_selftest_targetSpeed_rx_queue;
 
 /* 以下四个是各用例文件的入口，只供 self_test.cpp 的用例表引用 */
 

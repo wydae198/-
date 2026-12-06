@@ -377,7 +377,7 @@ HAL_StatusTypeDef HAL_ETH_Init(ETH_HandleTypeDef *heth)
   /* Dummy read to sync SYSCFG with ETH */
   (void)SYSCFG->PMC;
 
-  /* Ethernet ESoftware reset */
+  /* Ethernet Software reset */
   /* Set the SWR bit: resets all MAC subsystem internal registers and logic */
   /* After reset all the registers holds their respective reset values */
   SET_BIT(heth->Instance->DMABMR, ETH_DMABMR_SR);

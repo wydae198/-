@@ -36,11 +36,15 @@ static Vision s_vision;                                     /**< 视觉解析 */
 static Mission s_mission{s_chassis, s_arm, s_vision};       /**< 任务状态机 */
 static CommandRouter s_router{s_chassis, s_arm, s_mission}; /**< 命令分发 */
 
+/* ============================ 内部函数 ============================ */
+
+#if !APP_SELFTEST
+/* 遥测和显示只服务于业务循环；自检模式跑完报告就停，不需要它们，
+ * 放进来会让「0 warning」变成两条 -Wunused-function。 */
+
 /* VOFA+ 通道顺序：目标 vx / vy / omega，实际 vx / vy / omega */
 constexpr uint8_t kTelemetryChannels = 6U;
 static float s_telemetry[kTelemetryChannels] = {};
-
-/* ============================ 内部函数 ============================ */
 
 /**
  * @brief 把底盘的目标速度和实际速度打包成 VOFA+ 帧发出去。
@@ -84,6 +88,7 @@ static void UpdateDisplay(void)
     std::memcpy(s_shown_code, task_code, sizeof(s_shown_code));
     g_display.ShowTaskCode(task_code);
 }
+#endif
 
 /* ============================ 对外入口 ============================ */
 
@@ -129,8 +134,8 @@ extern "C" void App_ControlTaskLoop(void)
     /* 自检模式：内核已经起来了，osDelay 可用。跑完所有用例、打印报告后停机，
      * 不再进入下面的控制循环——底盘和机械臂在自检模式下没有被初始化。 */
     SelfTest_Run();
-    SelfTest_Halt();
-#endif
+    SelfTest_App();
+#else
 
     uint32_t wake_tick = osKernelGetTickCount();
     uint32_t tick = 0U;
@@ -163,4 +168,6 @@ extern "C" void App_ControlTaskLoop(void)
         osDelayUntil(wake_tick);
         ++tick;
     }
+#endif
 }
+

@@ -69,7 +69,7 @@
  * \li \c srcB_buf_f32 points to second input vector
  * \li \c testOutput   stores dot product of the two input vectors.
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_mult_f32()
  * - arm_add_f32()

@@ -85,7 +85,7 @@
  * \li \c wire1, wir2, wire3 temporary buffers
  * \li \c errOutput, err_signal temporary error buffers
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_lms_norm_init_f32()
  * - arm_fir_init_f32()

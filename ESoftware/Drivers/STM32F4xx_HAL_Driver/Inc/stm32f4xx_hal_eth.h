@@ -1851,7 +1851,7 @@ TDES7 |                         Transmit Time Stamp High [31:0]                 
   (EXTI->FTSR |= (__EXTI_LINE__))
 
 /**
-  * @brief  Generates a ESoftware interrupt on selected EXTI line.
+  * @brief  Generates a Software interrupt on selected EXTI line.
   * @param  __EXTI_LINE__: specifies the ETH WAKEUP EXTI sources to be disabled.
   *  @arg ETH_WAKEUP_EXTI_LINE
   * @retval None

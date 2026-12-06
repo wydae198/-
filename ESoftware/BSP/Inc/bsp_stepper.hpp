@@ -76,9 +76,6 @@ public:
     bool IsReady(void) const { return pulse_tim_ != nullptr; }
 
 private:
-    /** @brief 把 target_rpm_ 换算成「方向 + 脉冲周期」并写到硬件。 */
-    void ApplyFrequency(void);
-
     /**
      * @brief 正转速 → 一个脉冲占多少个定时器计数。纯换算，不碰硬件。
      * @param rpm 转速绝对值，rev/min

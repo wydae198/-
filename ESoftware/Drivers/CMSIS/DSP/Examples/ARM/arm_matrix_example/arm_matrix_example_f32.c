@@ -73,7 +73,7 @@
  * \li \c B_f32 output matrix in the linear combination equation
  * \li \c X_f32 unknown matrix estimated using \c A_f32 & \c B_f32 matrices
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_mat_init_f32()
  * - arm_mat_trans_f32()

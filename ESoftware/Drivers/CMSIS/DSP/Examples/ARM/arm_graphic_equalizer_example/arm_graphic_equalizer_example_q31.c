@@ -105,7 +105,7 @@
  * \li \c coeffTable points to coefficient buffer for all bands
  * \li \c gainDB gain buffer which has gains applied for all the bands
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_biquad_cas_df1_32x64_init_q31()
  * - arm_biquad_cas_df1_32x64_q31()

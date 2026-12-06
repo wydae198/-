@@ -63,7 +63,7 @@
  * \li \c std           Standard deviation of the marks
  * \li \c numStudents   Total number of students in the class
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_mat_init_f32()
  * - arm_mat_mult_f32()

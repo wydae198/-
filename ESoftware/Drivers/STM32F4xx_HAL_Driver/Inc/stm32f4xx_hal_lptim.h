@@ -598,7 +598,7 @@ typedef  void (*pLPTIM_CallbackTypeDef)(LPTIM_HandleTypeDef *hlptim);  /*!< poin
                                                               = LPTIM_EXTI_LINE_WAKEUPTIMER_EVENT)
 
 /**
-  * @brief Generate a ESoftware interrupt on the LPTIM Wake-up Timer associated Exti line.
+  * @brief Generate a Software interrupt on the LPTIM Wake-up Timer associated Exti line.
   * @retval None.
   */
 #define __HAL_LPTIM_WAKEUPTIMER_EXTI_GENERATE_SWIT()         (EXTI->SWIER\

@@ -1176,7 +1176,7 @@ static HAL_StatusTypeDef FLASH_OB_RDP_LevelConfig(uint8_t Level)
   * @brief  Program the FLASH User Option Byte: IWDG_SW / RST_STOP / RST_STDBY.
   * @param  Iwdg Selects the IWDG mode
   *          This parameter can be one of the following values:
-  *            @arg OB_IWDG_SW: ESoftware IWDG selected
+  *            @arg OB_IWDG_SW: Software IWDG selected
   *            @arg OB_IWDG_HW: Hardware IWDG selected
   * @param  Stop Reset event when entering STOP mode.
   *          This parameter  can be one of the following values:

@@ -65,7 +65,7 @@
  * \li \c testInput_f32 array of input angle in radians
  * \li \c testOutput stores sum of the squares of sine and cosine values of input angle
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_cos_f32()
  * - arm_sin_f32()

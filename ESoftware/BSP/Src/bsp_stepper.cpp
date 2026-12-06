@@ -47,14 +47,25 @@ void Stepper::Init(void)
 }
 
 /**
- * @brief 设置目标转速。
+ * @brief 设置目标转速，立即按新频率输出。
  *
- * @param rpm 有符号转速，rev/min（电机轴）
+ * 方向脚只在非零转速时改写，停转时保持上一次的方向，下次启动不会多一次翻转。
+ *
+ * @param rpm 有符号转速，正为正向、负为反向、0 为停转，单位 rev/min（电机轴）
  */
 void Stepper::SetSpeed(float rpm)
 {
     target_rpm_ = rpm;
-    ApplyFrequency();
+
+    /* 停转：占空比清零，STEP 保持低电平。定时器继续跑，下次改频率不用重启 */
+    if (rpm == 0.0f)
+    {
+        ProgramPulse(0U);
+        return;
+    }
+
+    HAL_GPIO_WritePin(dir_port_, dir_pin_, (rpm > 0.0f) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    ProgramPulse(TicksPerPulse((rpm > 0.0f) ? rpm : -rpm));
 }
 
 /**
@@ -65,28 +76,6 @@ void Stepper::SetSpeed(float rpm)
 void Stepper::Enable(bool on)
 {
     HAL_GPIO_WritePin(en_port_, en_pin_, on ? GPIO_PIN_RESET : GPIO_PIN_SET);
-}
-
-/**
- * @brief 把 target_rpm_ 换算成方向 + 脉冲周期并写到硬件。
- *
- * 方向脚只在非零转速时改写，停转时保持上一次的方向，下次启动不会多一次翻转。
- */
-void Stepper::ApplyFrequency(void)
-{
-    const float rpm = target_rpm_;
-
-    /* 停转：占空比清零，STEP 保持低电平。定时器继续跑，下次改频率不用重启 */
-    if (rpm == 0.0f)
-    {
-        ProgramPulse(0U);
-        return;
-    }
-
-    const bool forward = (rpm > 0.0f);
-    HAL_GPIO_WritePin(dir_port_, dir_pin_, forward ? GPIO_PIN_SET : GPIO_PIN_RESET);
-
-    ProgramPulse(TicksPerPulse(forward ? rpm : -rpm));
 }
 
 /**

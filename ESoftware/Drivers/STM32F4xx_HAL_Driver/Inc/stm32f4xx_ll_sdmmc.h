@@ -304,7 +304,7 @@ typedef struct
 #define SDMMC_DATATIMEOUT                  ((uint32_t)0xFFFFFFFFU)
 #endif /* SDMMC_DATATIMEOUT */
 
-#ifndef SDMMC_SWDATATIMEOUT /*ESoftware Data Timeout (ms) */
+#ifndef SDMMC_SWDATATIMEOUT /*Software Data Timeout (ms) */
 #define SDMMC_SWDATATIMEOUT                SDMMC_DATATIMEOUT
 #endif /* SDMMC_SWDATATIMEOUT */
 

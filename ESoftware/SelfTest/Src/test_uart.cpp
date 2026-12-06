@@ -53,7 +53,7 @@ static uint32_t CountFrames(uint32_t duration_ms)
     {
         Uart::Frame frame{};
 
-        if (osMessageQueueGet(g_selftest_rx_queue, &frame, nullptr, 0U) == osOK)
+        if (osMessageQueueGet(g_selftest_targetSpeed_rx_queue, &frame, nullptr, 0U) == osOK)
         {
             ++frames;
         }

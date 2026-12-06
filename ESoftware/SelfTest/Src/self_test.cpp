@@ -14,7 +14,10 @@
 #include "self_test_config.hpp"
 #include "test_report.hpp"
 
-osMessageQueueId_t g_selftest_rx_queue = nullptr;
+#include "pid.hpp"
+
+osMessageQueueId_t g_selftest_targetSpeed_rx_queue = nullptr;
+osMessageQueueId_t g_selftest_pid_rx_queue = nullptr;
 
 /** 一组用例：名字用于报告，函数返回 true 表示本组全过。 */
 struct TestCase
@@ -35,8 +38,9 @@ constexpr uint8_t kCaseCount = static_cast<uint8_t>(sizeof(kCases) / sizeof(kCas
 
 void SelfTest_Init(void)
 {
-    g_selftest_rx_queue = osMessageQueueNew(kSelftestQueueDepth, sizeof(Uart::Frame), nullptr);
-    g_uart.Init(g_selftest_rx_queue);
+    g_selftest_targetSpeed_rx_queue = osMessageQueueNew(kSelftestQueueDepth, sizeof(Uart::Frame), nullptr);
+
+    g_uart.Init(g_selftest_targetSpeed_rx_queue);
 
     /* 执行器由 motion 用例的设备表自己初始化：它知道哪些部位接了线，
      * 这里不再重复一份索引表。 */
@@ -71,11 +75,26 @@ void SelfTest_Run(void)
 
     Report_Summary(pass, fail);
 }
-
-void SelfTest_Halt(void)
+void SelfTest_App(void)
 {
-    for (;;)
+    static uint32_t Runtime = osKernelGetSysTimerCount();
+    static float s_lt_rpm = 0.0f;
+    static PID s_Position(1.0f,0.1f,1.0f,100.0f,100.0f,PID::Mode::Incremental);
+    static PID s_Speed(1.0f,0.1f,1.0f,100.0f,100.0f,PID::Mode::Incremental);
+    static float s_currentSpeed = 0.0f;
+    static float s_rawSpeed;
+    static float s_targetSpeed;
+    static float s_targetPosition;
+    while (true)
     {
-        osDelay(1000U);
+        while (g_selftest_targetSpeed_rx_queue != nullptr)
+        {
+            osMessageQueueGet(g_selftest_targetSpeed_rx_queue,&s_targetPosition,nullptr,0);
+            s_rawSpeed = s_Position.Calculate(s_targetPosition,s_currentSpeed,10);
+        }
+        g_stepper[kWheelLeftFront].SetSpeed(s_lt_rpm);
+        g_stepper[kWheelLeftFront].Enable(true);
+        Runtime += 10;
+        osDelayUntil(Runtime);
     }
 }

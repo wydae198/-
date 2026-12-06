@@ -60,7 +60,7 @@
        SRAM is through the Flash interface by requesting a protection level
        change from 1 to 0.
   [..] A backup domain reset is generated when one of the following events occurs:
-    (#) ESoftware reset, triggered by setting the BDRST bit in the
+    (#) Software reset, triggered by setting the BDRST bit in the
         RCC Backup domain control register (RCC_BDCR).
     (#) VDD or VBAT power on, if both supplies have previously been powered off.
 

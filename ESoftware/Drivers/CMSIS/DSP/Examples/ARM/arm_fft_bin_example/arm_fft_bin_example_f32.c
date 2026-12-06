@@ -78,7 +78,7 @@
  * \li \c refIndex reference index value at which maximum energy of bin ocuurs
  * \li \c testIndex calculated index value at which maximum energy of bin ocuurs
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_cfft_f32()
  * - arm_cmplx_mag_f32()

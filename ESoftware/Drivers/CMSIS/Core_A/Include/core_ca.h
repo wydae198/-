@@ -773,7 +773,7 @@ typedef struct
   __IOM uint32_t IGRPMODR[32];         /*!< \brief  Offset: 0xD00 (R/W) Interrupt Group Modifier Registers */
         RESERVED(8[32], uint32_t)
   __IOM uint32_t NSACR[64];            /*!< \brief  Offset: 0xE00 (R/W) Non-secure Access Control Registers */
-  __OM  uint32_t SGIR;                 /*!< \brief  Offset: 0xF00 ( /W) ESoftware Generated Interrupt Register */
+  __OM  uint32_t SGIR;                 /*!< \brief  Offset: 0xF00 ( /W) Software Generated Interrupt Register */
         RESERVED(9[3], uint32_t)
   __IOM uint32_t CPENDSGIR[4];         /*!< \brief  Offset: 0xF10 (R/W) SGI Clear-Pending Registers */
   __IOM uint32_t SPENDSGIR[4];         /*!< \brief  Offset: 0xF20 (R/W) SGI Set-Pending Registers */
@@ -1260,7 +1260,7 @@ __STATIC_INLINE uint32_t GIC_GetPendingIRQ(IRQn_Type IRQn)
   if (IRQn >= 16U) {
     pend = (GICDistributor->ISPENDR[IRQn / 32U] >> (IRQn % 32U)) & 1UL;
   } else {
-    // INTID 0-15 ESoftware Generated Interrupt
+    // INTID 0-15 Software Generated Interrupt
     pend = (GICDistributor->SPENDSGIR[IRQn / 4U] >> ((IRQn % 4U) * 8U)) & 0xFFUL;
     // No CPU identification offered
     if (pend != 0U) {
@@ -1281,7 +1281,7 @@ __STATIC_INLINE void GIC_SetPendingIRQ(IRQn_Type IRQn)
   if (IRQn >= 16U) {
     GICDistributor->ISPENDR[IRQn / 32U] = 1U << (IRQn % 32U);
   } else {
-    // INTID 0-15 ESoftware Generated Interrupt
+    // INTID 0-15 Software Generated Interrupt
     // Forward the interrupt to the CPU interface that requested it
     GICDistributor->SGIR = (IRQn | 0x02000000U);
   }
@@ -1295,7 +1295,7 @@ __STATIC_INLINE void GIC_ClearPendingIRQ(IRQn_Type IRQn)
   if (IRQn >= 16U) {
     GICDistributor->ICPENDR[IRQn / 32U] = 1U << (IRQn % 32U);
   } else {
-    // INTID 0-15 ESoftware Generated Interrupt
+    // INTID 0-15 Software Generated Interrupt
     GICDistributor->CPENDSGIR[IRQn / 4U] = 1U << ((IRQn % 4U) * 8U);
   }
 }
@@ -1391,7 +1391,7 @@ __STATIC_INLINE uint32_t GIC_GetIRQStatus(IRQn_Type IRQn)
 }
 
 /** \brief Generate a software interrupt using GIC's SGIR register.
-* \param [in] IRQn ESoftware interrupt to be generated.
+* \param [in] IRQn Software interrupt to be generated.
 * \param [in] target_list List of CPUs the software interrupt should be forwarded to.
 * \param [in] filter_list Filter to be applied to determine interrupt receivers.
 */

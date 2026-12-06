@@ -46,10 +46,10 @@ extern Uart* const g_uarts[kUartCount];
  * 轮子索引。紧挨着数组声明写，因为数组的装配顺序就是索引本身——
  * 分开放在 chassis.hpp 里时，两边靠一句注释维系，写错不报错，车会斜着走。
  */
-constexpr uint8_t kWheelLeftFront = 0U;  /**< 左前轮 */
+constexpr uint8_t kWheelLeftFront = 0U; /**< 左前轮 */
 constexpr uint8_t kWheelRightFront = 1U; /**< 右前轮 */
-constexpr uint8_t kWheelLeftBack = 2U;   /**< 左后轮 */
-constexpr uint8_t kWheelRightBack = 3U;  /**< 右后轮 */
+constexpr uint8_t kWheelLeftBack = 2U; /**< 左后轮 */
+constexpr uint8_t kWheelRightBack = 3U; /**< 右后轮 */
 
 /** 底盘四个轮子的步进电机，索引见上。 */
 extern Stepper g_stepper[kWheelCount];
