@@ -2727,7 +2727,7 @@ static void FMPSMBUS_Flush_TXDR(FMPSMBUS_HandleTypeDef *hfmpsmbus)
   *   This parameter can be one or a combination  of the following values:
   *     @arg @ref FMPSMBUS_RELOAD_MODE Enable Reload mode.
   *     @arg @ref FMPSMBUS_AUTOEND_MODE Enable Automatic end mode.
-  *     @arg @ref FMPSMBUS_SOFTEND_MODE Enable ESoftware end mode and Reload mode.
+  *     @arg @ref FMPSMBUS_SOFTEND_MODE Enable Software end mode and Reload mode.
   *     @arg @ref FMPSMBUS_SENDPEC_MODE Enable Packet Error Calculation mode.
   * @param  Request New state of the FMPSMBUS START condition generation.
   *   This parameter can be one of the following values:

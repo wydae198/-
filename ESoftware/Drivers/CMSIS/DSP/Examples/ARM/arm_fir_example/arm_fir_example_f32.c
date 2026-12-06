@@ -104,7 +104,7 @@
  * \li \c blockSize number of samples processed at a time
  * \li \c numBlocks number of frames
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_fir_init_f32()
  * - arm_fir_f32()

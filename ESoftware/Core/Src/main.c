@@ -79,11 +79,11 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-  /* 把 RCC 恢复到复位默认值（SYSCLK 回 HSI、PLL 关闭）。
+    /* 把 RCC 恢复到复位默认值（SYSCLK 回 HSI、PLL 关闭）。
    * 调试器复位 / 热复位不清 RCC：若上一次运行留下不同的 PLL 配置，
    * HAL_RCC_OscConfig() 会命中 hal_rcc.c:558「PLL 已是时钟源但配置不符」
    * 返回 HAL_ERROR，进而卡进 Error_Handler()。 */
-  HAL_RCC_DeInit();
+    HAL_RCC_DeInit();
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -100,7 +100,7 @@ int main(void)
   MX_USART1_UART_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-  
+
 
   /* USER CODE END 2 */
 
@@ -115,12 +115,12 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1)
-  {
+    while (1)
+    {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-  }
+    }
   /* USER CODE END 3 */
 }
 
@@ -203,11 +203,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* User can add his own implementation to report the HAL error return state */
-  __disable_irq();
-  while (1)
-  {
-  }
+    /* User can add his own implementation to report the HAL error return state */
+    __disable_irq();
+    while (1)
+    {
+    }
   /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT
@@ -221,7 +221,7 @@ void Error_Handler(void)
 void assert_failed(uint8_t *file, uint32_t line)
 {
   /* USER CODE BEGIN 6 */
-  /* User can add his own implementation to report the file name and line number,
+    /* User can add his own implementation to report the file name and line number,
      ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
   /* USER CODE END 6 */
 }

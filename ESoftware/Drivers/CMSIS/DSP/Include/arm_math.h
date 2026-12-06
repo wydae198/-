@@ -24,7 +24,7 @@
  */
 
 /**
-   \mainpage CMSIS DSP ESoftware Library
+   \mainpage CMSIS DSP Software Library
    *
    * \section intro Introduction
    *

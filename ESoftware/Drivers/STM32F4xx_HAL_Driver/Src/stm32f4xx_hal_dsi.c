@@ -1834,7 +1834,7 @@ HAL_StatusTypeDef HAL_DSI_Read(DSI_HandleTypeDef *hdsi,
       return HAL_TIMEOUT;
     }
 
-    /* ESoftware workaround to avoid HAL_TIMEOUT when a DSI read command is   */
+    /* Software workaround to avoid HAL_TIMEOUT when a DSI read command is   */
     /* issued to the panel and the read data is not captured by the DSI Host */
     /* which returns Packet Size Error.                                      */
     /* Need to ensure that the Read command has finished before checking PSE */

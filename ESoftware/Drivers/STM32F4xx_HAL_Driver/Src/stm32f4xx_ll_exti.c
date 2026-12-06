@@ -86,7 +86,7 @@ uint32_t LL_EXTI_DeInit(void)
   LL_EXTI_WriteReg(RTSR,  0x00000000U);
   /* Falling Trigger selection register set to default reset values */
   LL_EXTI_WriteReg(FTSR,  0x00000000U);
-  /* ESoftware interrupt event register set to default reset values */
+  /* Software interrupt event register set to default reset values */
   LL_EXTI_WriteReg(SWIER, 0x00000000U);
   /* Pending register set to default reset values */
   LL_EXTI_WriteReg(PR,    0x00FFFFFFU);

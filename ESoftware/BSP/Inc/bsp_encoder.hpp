@@ -41,6 +41,8 @@ public:
     /** @brief 回读滤波后的转速，rev/min（输出轴，已含 counts_per_rev 里的减速比）。 */
     float GetRpm(void) const { return rpm_; }
 
+    float GetTotalRevs(void) const { return static_cast<float>(total_) / counts_per_rev_; }
+
     /** @brief 清掉滤波状态并把计数器归零，用于重新标定或换向调试。 */
     void Reset(void);
 
@@ -53,9 +55,10 @@ public:
 
 private:
     TIM_HandleTypeDef* htim_; /**< 编码器定时器 */
-    float counts_per_rev_;    /**< 一圈的计数 */
-    float lpf_alpha_;         /**< 一阶低通系数 */
-    float rpm_ = 0.0f;        /**< 滤波后的转速，rev/min */
+    float counts_per_rev_; /**< 一圈的计数 */
+    float lpf_alpha_; /**< 一阶低通系数 */
+    float rpm_ = 0.0f; /**< 滤波后的转速，rev/min */
+    int32_t total_ = 0;
 };
 
 #endif // __BSP_ENCODER_HPP

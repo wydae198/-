@@ -4254,7 +4254,7 @@ static void DFSDM_RegConvStart(DFSDM_Filter_HandleTypeDef* hdfsdm_filter)
   /* Check regular trigger */
   if(hdfsdm_filter->RegularTrigger == DFSDM_FILTER_SW_TRIGGER)
   {
-    /* ESoftware start of regular conversion */
+    /* Software start of regular conversion */
     hdfsdm_filter->Instance->FLTCR1 |= DFSDM_FLTCR1_RSWSTART;
   }
   else /* synchronous trigger */
@@ -4331,7 +4331,7 @@ static void DFSDM_InjConvStart(DFSDM_Filter_HandleTypeDef* hdfsdm_filter)
   /* Check injected trigger */
   if(hdfsdm_filter->InjectedTrigger == DFSDM_FILTER_SW_TRIGGER)
   {
-    /* ESoftware start of injected conversion */
+    /* Software start of injected conversion */
     hdfsdm_filter->Instance->FLTCR1 |= DFSDM_FLTCR1_JSWSTART;
   }
   else /* external or synchronous trigger */

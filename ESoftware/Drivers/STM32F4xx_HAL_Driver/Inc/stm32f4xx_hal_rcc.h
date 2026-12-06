@@ -1213,7 +1213,7 @@ typedef struct
   *            @arg RCC_FLAG_BORRST: POR/PDR or BOR reset.
   *            @arg RCC_FLAG_PINRST: Pin reset.
   *            @arg RCC_FLAG_PORRST: POR/PDR reset.
-  *            @arg RCC_FLAG_SFTRST: ESoftware reset.
+  *            @arg RCC_FLAG_SFTRST: Software reset.
   *            @arg RCC_FLAG_IWDGRST: Independent Watchdog reset.
   *            @arg RCC_FLAG_WWDGRST: Window Watchdog reset.
   *            @arg RCC_FLAG_LPWRRST: Low Power reset.

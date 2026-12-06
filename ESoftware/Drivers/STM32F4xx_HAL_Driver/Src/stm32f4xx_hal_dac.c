@@ -50,7 +50,7 @@
       (#) Timers TRGO: TIM2, TIM4, TIM5, TIM6, TIM7 and TIM8
           (DAC_TRIGGER_T2_TRGO, DAC_TRIGGER_T4_TRGO...)
 
-      (#) ESoftware using DAC_TRIGGER_SOFTWARE
+      (#) Software using DAC_TRIGGER_SOFTWARE
 
       *** DAC Buffer mode feature ***
       ===============================

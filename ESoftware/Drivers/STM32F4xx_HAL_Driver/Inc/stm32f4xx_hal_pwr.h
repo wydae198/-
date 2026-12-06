@@ -262,7 +262,7 @@ typedef struct
 #define __HAL_PWR_PVD_EXTI_CLEAR_FLAG()  (EXTI->PR = (PWR_EXTI_LINE_PVD))
 
 /**
-  * @brief  Generates a ESoftware interrupt on PVD EXTI line.
+  * @brief  Generates a Software interrupt on PVD EXTI line.
   * @retval None
   */
 #define __HAL_PWR_PVD_EXTI_GENERATE_SWIT() (EXTI->SWIER |= (PWR_EXTI_LINE_PVD))

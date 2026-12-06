@@ -2108,7 +2108,7 @@ typedef  void (*pETH_CallbackTypeDef)(ETH_HandleTypeDef * heth); /*!< pointer to
                                                                 }while(0U)
 
 /**
-  * @brief Generate a ESoftware interrupt on selected EXTI line.
+  * @brief Generate a Software interrupt on selected EXTI line.
   * @retval None.
   */
 #define __HAL_ETH_WAKEUP_EXTI_GENERATE_SWIT()                  EXTI->SWIER|= ETH_EXTI_LINE_WAKEUP

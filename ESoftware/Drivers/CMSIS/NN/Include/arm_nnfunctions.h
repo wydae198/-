@@ -28,7 +28,7 @@
  * -------------------------------------------------------------------- */
 
 /**
-   \mainpage CMSIS NN ESoftware Library
+   \mainpage CMSIS NN Software Library
    *
    * Introduction
    * ------------

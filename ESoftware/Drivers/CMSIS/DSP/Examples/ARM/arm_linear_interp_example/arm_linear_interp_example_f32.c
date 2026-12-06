@@ -47,7 +47,7 @@
 /**
  * @defgroup LinearInterpExample Linear Interpolate Example
  *
- * <b> CMSIS DSP ESoftware Library -- Linear Interpolate Example  </b>
+ * <b> CMSIS DSP Software Library -- Linear Interpolate Example  </b>
  *
  * <b> Description </b>
  * This example demonstrates usage of linear interpolate modules and fast math modules.
@@ -70,7 +70,7 @@
  * \li \c snr1                     Signal to noise ratio for reference and cubic interpolation output
  * \li \c snr2                     Signal to noise ratio for reference and linear interpolation output
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_sin_f32()
  * - arm_linear_interp_f32()

@@ -263,18 +263,18 @@ typedef struct
 #define LL_FMPI2C_MODE_RELOAD                  FMPI2C_CR2_RELOAD           /*!< Enable FMPI2C Reload mode.     */
 #define LL_FMPI2C_MODE_AUTOEND                 FMPI2C_CR2_AUTOEND          /*!< Enable FMPI2C Automatic end mode
                                                                           with no HW PEC comparison.  */
-#define LL_FMPI2C_MODE_SOFTEND                 0x00000000U              /*!< Enable FMPI2C ESoftware end mode
+#define LL_FMPI2C_MODE_SOFTEND                 0x00000000U              /*!< Enable FMPI2C Software end mode
                                                                           with no HW PEC comparison.  */
 #define LL_FMPI2C_MODE_SMBUS_RELOAD            LL_FMPI2C_MODE_RELOAD       /*!< Enable FMPSMBUS Automatic end mode
                                                                           with HW PEC comparison.     */
 #define LL_FMPI2C_MODE_SMBUS_AUTOEND_NO_PEC    LL_FMPI2C_MODE_AUTOEND      /*!< Enable FMPSMBUS Automatic end mode
                                                                           with HW PEC comparison.     */
-#define LL_FMPI2C_MODE_SMBUS_SOFTEND_NO_PEC    LL_FMPI2C_MODE_SOFTEND      /*!< Enable FMPSMBUS ESoftware end mode
+#define LL_FMPI2C_MODE_SMBUS_SOFTEND_NO_PEC    LL_FMPI2C_MODE_SOFTEND      /*!< Enable FMPSMBUS Software end mode
                                                                           with HW PEC comparison.     */
 #define LL_FMPI2C_MODE_SMBUS_AUTOEND_WITH_PEC  (uint32_t)(LL_FMPI2C_MODE_AUTOEND | FMPI2C_CR2_PECBYTE)
 /*!< Enable FMPSMBUS Automatic end mode with HW PEC comparison.   */
 #define LL_FMPI2C_MODE_SMBUS_SOFTEND_WITH_PEC  (uint32_t)(LL_FMPI2C_MODE_SOFTEND | FMPI2C_CR2_PECBYTE)
-/*!< Enable FMPSMBUS ESoftware end mode with HW PEC comparison.    */
+/*!< Enable FMPSMBUS Software end mode with HW PEC comparison.    */
 /**
   * @}
   */
@@ -1844,7 +1844,7 @@ __STATIC_INLINE void LL_FMPI2C_EnableAutoEndMode(FMPI2C_TypeDef *FMPI2Cx)
 
 /**
   * @brief  Disable automatic STOP condition generation (master mode).
-  * @note   ESoftware end mode : TC flag is set when NBYTES data are transferre, stretching SCL low.
+  * @note   Software end mode : TC flag is set when NBYTES data are transferre, stretching SCL low.
   * @rmtoll CR2          AUTOEND       LL_FMPI2C_DisableAutoEndMode
   * @param  FMPI2Cx FMPI2C Instance.
   * @retval None

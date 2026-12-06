@@ -405,7 +405,7 @@ typedef struct
 /** @defgroup DFSDM_Filter_Trigger DFSDM filter conversion trigger
   * @{
   */
-#define DFSDM_FILTER_SW_TRIGGER              0x00000000U              /*!< ESoftware trigger */
+#define DFSDM_FILTER_SW_TRIGGER              0x00000000U              /*!< Software trigger */
 #define DFSDM_FILTER_SYNC_TRIGGER            0x00000001U              /*!< Synchronous with DFSDM_FLT0 */
 #define DFSDM_FILTER_EXT_TRIGGER             0x00000002U              /*!< External trigger (only for injected conversion) */
 /**

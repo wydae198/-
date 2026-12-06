@@ -530,7 +530,7 @@ void HAL_EXTI_GenerateSWI(EXTI_HandleTypeDef *hexti)
   /* Compute line mask */
   maskline = (1uL << (hexti->Line & EXTI_PIN_MASK));
 
-  /* Generate ESoftware interrupt */
+  /* Generate Software interrupt */
   EXTI->SWIER = maskline;
 }
 

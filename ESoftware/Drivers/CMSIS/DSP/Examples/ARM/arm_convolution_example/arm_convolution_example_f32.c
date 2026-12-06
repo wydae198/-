@@ -85,7 +85,7 @@
  * \li \c outLen length of convolution output sequence, <code>(srcALen + srcBLen - 1)</code>
  * \li \c AxB points to the output array where the product of individual FFTs of inputs is stored.
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_fill_f32()
  * - arm_copy_f32()

@@ -74,7 +74,7 @@
  * \li \c blockSize number of samples processed at a time
  * \li \c refVarianceOut reference variance value
  *
- * \par CMSIS DSP ESoftware Library Functions Used:
+ * \par CMSIS DSP Software Library Functions Used:
  * \par
  * - arm_dot_prod_f32()
  * - arm_mult_f32()

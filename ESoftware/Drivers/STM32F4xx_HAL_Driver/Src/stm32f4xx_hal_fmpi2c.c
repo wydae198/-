@@ -7329,7 +7329,7 @@ static HAL_StatusTypeDef FMPI2C_IsErrorOccurred(FMPI2C_HandleTypeDef *hfmpi2c, u
   *   This parameter can be one of the following values:
   *     @arg @ref FMPI2C_RELOAD_MODE Enable Reload mode .
   *     @arg @ref FMPI2C_AUTOEND_MODE Enable Automatic end mode.
-  *     @arg @ref FMPI2C_SOFTEND_MODE Enable ESoftware end mode.
+  *     @arg @ref FMPI2C_SOFTEND_MODE Enable Software end mode.
   * @param  Request New state of the FMPI2C START condition generation.
   *   This parameter can be one of the following values:
   *     @arg @ref FMPI2C_NO_STARTSTOP Don't Generate stop and start condition.

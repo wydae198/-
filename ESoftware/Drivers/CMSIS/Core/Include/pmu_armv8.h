@@ -36,7 +36,7 @@
  * \note  See the Armv8.1-M Architecture Reference Manual for full details on these PMU events.
  * */
 
-#define ARM_PMU_SW_INCR                              0x0000             /*!< ESoftware update to the PMU_SWINC register, architecturally executed and condition code check pass */
+#define ARM_PMU_SW_INCR                              0x0000             /*!< Software update to the PMU_SWINC register, architecturally executed and condition code check pass */
 #define ARM_PMU_L1I_CACHE_REFILL                     0x0001             /*!< L1 I-Cache refill */
 #define ARM_PMU_L1D_CACHE_REFILL                     0x0003             /*!< L1 D-Cache refill */
 #define ARM_PMU_L1D_CACHE                            0x0004             /*!< L1 D-Cache access */
@@ -45,7 +45,7 @@
 #define ARM_PMU_INST_RETIRED                         0x0008             /*!< Instruction architecturally executed */
 #define ARM_PMU_EXC_TAKEN                            0x0009             /*!< Exception entry */
 #define ARM_PMU_EXC_RETURN                           0x000A             /*!< Exception return instruction architecturally executed and the condition code check pass */
-#define ARM_PMU_PC_WRITE_RETIRED                     0x000C             /*!< ESoftware change to the Program Counter (PC). Instruction is architecturally executed and condition code check pass */
+#define ARM_PMU_PC_WRITE_RETIRED                     0x000C             /*!< Software change to the Program Counter (PC). Instruction is architecturally executed and condition code check pass */
 #define ARM_PMU_BR_IMMED_RETIRED                     0x000D             /*!< Immediate branch architecturally executed */
 #define ARM_PMU_BR_RETURN_RETIRED                    0x000E             /*!< Function return instruction architecturally executed and the condition code check pass */
 #define ARM_PMU_UNALIGNED_LDST_RETIRED               0x000F             /*!< Unaligned memory memory-reading or memory-writing instruction architecturally executed and condition code check pass */
@@ -325,9 +325,9 @@ __STATIC_INLINE void ARM_PMU_Set_CNTR_IRQ_Disable(uint32_t mask)
 }
 
 /** 
-  \brief   ESoftware increment event counter
+  \brief   Software increment event counter 
   \param [in]     mask    Counters to increment
-  \note    ESoftware increment bits for one or more event counters (0-30)
+  \note    Software increment bits for one or more event counters (0-30)
 */
 __STATIC_INLINE void ARM_PMU_CNTR_Increment(uint32_t mask)
 {
