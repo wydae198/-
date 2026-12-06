@@ -55,9 +55,9 @@ public:
 
 private:
     TIM_HandleTypeDef* htim_; /**< 编码器定时器 */
-    float counts_per_rev_; /**< 一圈的计数 */
-    float lpf_alpha_; /**< 一阶低通系数 */
-    float rpm_ = 0.0f; /**< 滤波后的转速，rev/min */
+    float counts_per_rev_;    /**< 一圈的计数 */
+    float lpf_alpha_;         /**< 一阶低通系数 */
+    float rpm_ = 0.0f;        /**< 滤波后的转速，rev/min */
     int32_t total_ = 0;
 };
 

@@ -20,8 +20,9 @@ constexpr uint32_t kCounterRange = 65536U;
  * @param en_pin          使能 GPIO 引脚
  * @param steps_per_rev   一圈的脉冲数
  */
-Stepper::Stepper(TIM_HandleTypeDef* pulse_tim, uint32_t pulse_channel, uint32_t step_clock_hz, GPIO_TypeDef* dir_port,
-                 uint16_t dir_pin, GPIO_TypeDef* en_port, uint16_t en_pin, uint32_t steps_per_rev)
+Stepper::Stepper(TIM_HandleTypeDef* pulse_tim, uint32_t pulse_channel, uint32_t step_clock_hz,
+                 GPIO_TypeDef* dir_port, uint16_t dir_pin, GPIO_TypeDef* en_port, uint16_t en_pin,
+                 uint32_t steps_per_rev)
     : pulse_tim_(pulse_tim),
       pulse_channel_(pulse_channel),
       step_clock_hz_(step_clock_hz),
