@@ -1,0 +1,166 @@
+================================================================
+ 雷达测距能力 - 构建与测试证据
+ 日期: 2026-12-07
+ 仓库: https://github.com/wydae198/-
+================================================================
+
+[环境]
+arm-none-eabi-g++.exe (GCC) 16.2.0
+cmake version 4.5.1
+g++.exe (Rev7, Built by MSYS2 project) 16.2.0
+
+[1] 构建 RADAR_ENABLE=0 (默认, 现有固件)
+----------------------------------------------------------------
+[0/2] Re-checking globbed directories...
+[1/10] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/radar_range.cpp.obj
+[2/10] Building CXX object CMakeFiles/Motor520.dir/Application/Src/app_runtime.cpp.obj
+[3/10] Building CXX object CMakeFiles/Motor520.dir/Application/Src/arm.cpp.obj
+[4/10] Building CXX object CMakeFiles/Motor520.dir/Application/Src/chassis.cpp.obj
+[5/10] Building CXX object CMakeFiles/Motor520.dir/Application/Src/command.cpp.obj
+[6/10] Building CXX object CMakeFiles/Motor520.dir/Application/Src/mission.cpp.obj
+[7/10] Building CXX object CMakeFiles/Motor520.dir/Application/Src/radar_scan_probe.cpp.obj
+[8/10] Building CXX object CMakeFiles/Motor520.dir/Application/Src/vision.cpp.obj
+[9/10] Linking CXX executable Motor520.elf
+Memory region         Used Size  Region Size  %age Used
+             RAM:       22992 B       128 KB     17.54%
+          CCMRAM:           0 B        64 KB      0.00%
+           FLASH:       32036 B       512 KB      6.11%
+
+[2] 构建 RADAR_ENABLE=1 + RADAR_SCAN_PROBE=1 (测距探针)
+----------------------------------------------------------------
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+Build type: Debug
+-- Configuring done (0.1s)
+-- Generating done (0.2s)
+-- Build files have been written to: C:/Users/steve/Desktop/Motor520-队友程序/ESoftware/build/Debug
+[0/4] Re-checking globbed directories...
+[1/47] Building C object CMakeFiles/Motor520.dir/Core/Src/main.c.obj
+[2/47] Building C object CMakeFiles/Motor520.dir/Core/Src/gpio.c.obj
+[3/47] Building C object CMakeFiles/Motor520.dir/Core/Src/freertos.c.obj
+[4/47] Building C object CMakeFiles/Motor520.dir/Core/Src/dma.c.obj
+[5/47] Building C object CMakeFiles/Motor520.dir/Core/Src/tim.c.obj
+[6/47] Building C object CMakeFiles/Motor520.dir/Core/Src/usart.c.obj
+[7/47] Building C object CMakeFiles/Motor520.dir/Core/Src/stm32f4xx_it.c.obj
+[8/47] Building C object CMakeFiles/Motor520.dir/Core/Src/stm32f4xx_hal_msp.c.obj
+[9/47] Building C object CMakeFiles/Motor520.dir/Core/Src/stm32f4xx_hal_timebase_tim.c.obj
+[10/47] Building C object CMakeFiles/Motor520.dir/Core/Src/sysmem.c.obj
+[11/47] Building C object CMakeFiles/Motor520.dir/Core/Src/syscalls.c.obj
+[12/47] Building ASM object CMakeFiles/Motor520.dir/startup_stm32f407xx.s.obj
+[13/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/kinematics.cpp.obj
+[14/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/link_protocol.cpp.obj
+[15/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/odometer.cpp.obj
+[16/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/pid.cpp.obj
+[17/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/radar_range.cpp.obj
+[18/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/app_runtime.cpp.obj
+[19/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/arm.cpp.obj
+[20/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/chassis.cpp.obj
+[21/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/command.cpp.obj
+[22/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/mission.cpp.obj
+[23/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/radar_client.cpp.obj
+[24/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/radar_events.cpp.obj
+[25/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/radar_scan_probe.cpp.obj
+[26/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/vision.cpp.obj
+[27/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_display.cpp.obj
+[28/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_encoder.cpp.obj
+[29/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_gpio.cpp.obj
+[30/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_imu.cpp.obj
+[31/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_radar_uart.cpp.obj
+[32/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_stepper.cpp.obj
+[33/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_uart.cpp.obj
+[34/47] Building CXX object CMakeFiles/Motor520.dir/Instance/Src/board.cpp.obj
+[35/47] Building CXX object CMakeFiles/Motor520.dir/Instance/Src/radar_board.cpp.obj
+[36/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/self_test.cpp.obj
+[37/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_algorithm.cpp.obj
+[38/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_gpio.cpp.obj
+[39/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_motion.cpp.obj
+[40/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_report.cpp.obj
+[41/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_uart.cpp.obj
+[42/47] Building CXX object CMakeFiles/Motor520.dir/Tool/Src/radar_debug.cpp.obj
+[43/47] Building CXX object CMakeFiles/Motor520.dir/Tool/Src/vofa_plot.cpp.obj
+[44/47] Linking CXX executable Motor520.elf
+Memory region         Used Size  Region Size  %age Used
+             RAM:       30176 B       128 KB     23.02%
+          CCMRAM:           0 B        64 KB      0.00%
+           FLASH:       45656 B       512 KB      8.71%
+
+[3] 主机单测运行 (含新增 range 组)
+----------------------------------------------------------------
+RADARTEST begin
+---- protocol
+protocol PASS
+---- client
+client PASS
+---- scan
+  OBSTACLES sequence=4660 count=3 frames=14 locked=1 overflow=0
+    0: x=120 y=360 grid=7 hits=14 confidence=90 points=25
+    1: x=-80 y=1500 grid=12 hits=10 confidence=75 points=18
+    2: x=2350 y=2380 grid=255 hits=8 confidence=60 points=12
+scan PASS
+---- range
+OBSTACLES sequence=4660 count=3 frames=14 locked=1 overflow=0
+  RANGE 100..3000 mm  scan=1/1
+  0: x=120 y=360 dist=379mm bearing=+18deg in=1 grid=7 hits=14 conf=90 pts=25
+  1: x=-80 y=1500 dist=1502mm bearing=-3deg in=1 grid=12 hits=10 conf=75 pts=18
+  2: x=2350 y=2380 dist=3345mm bearing=+45deg in=0 grid=outside hits=8 conf=60 pts=12
+  SUMMARY in_range=2 nearest=379mm
+range PASS
+RADARTEST pass=4 fail=0 checks=101
+
+[4] 恢复默认 OFF 后的最终构建
+----------------------------------------------------------------
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+Build type: Debug
+-- Configuring done (0.9s)
+-- Generating done (0.4s)
+-- Build files have been written to: C:/Users/steve/Desktop/Motor520-队友程序/ESoftware/build/Debug
+[0/4] Re-checking globbed directories...
+[1/47] Building C object CMakeFiles/Motor520.dir/Core/Src/main.c.obj
+[2/47] Building C object CMakeFiles/Motor520.dir/Core/Src/gpio.c.obj
+[3/47] Building C object CMakeFiles/Motor520.dir/Core/Src/freertos.c.obj
+[4/47] Building C object CMakeFiles/Motor520.dir/Core/Src/dma.c.obj
+[5/47] Building C object CMakeFiles/Motor520.dir/Core/Src/tim.c.obj
+[6/47] Building C object CMakeFiles/Motor520.dir/Core/Src/usart.c.obj
+[7/47] Building C object CMakeFiles/Motor520.dir/Core/Src/stm32f4xx_it.c.obj
+[8/47] Building C object CMakeFiles/Motor520.dir/Core/Src/stm32f4xx_hal_msp.c.obj
+[9/47] Building C object CMakeFiles/Motor520.dir/Core/Src/stm32f4xx_hal_timebase_tim.c.obj
+[10/47] Building C object CMakeFiles/Motor520.dir/Core/Src/sysmem.c.obj
+[11/47] Building C object CMakeFiles/Motor520.dir/Core/Src/syscalls.c.obj
+[12/47] Building ASM object CMakeFiles/Motor520.dir/startup_stm32f407xx.s.obj
+[13/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/kinematics.cpp.obj
+[14/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/link_protocol.cpp.obj
+[15/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/odometer.cpp.obj
+[16/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/pid.cpp.obj
+[17/47] Building CXX object CMakeFiles/Motor520.dir/Algorithm/Src/radar_range.cpp.obj
+[18/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/app_runtime.cpp.obj
+[19/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/arm.cpp.obj
+[20/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/chassis.cpp.obj
+[21/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/command.cpp.obj
+[22/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/mission.cpp.obj
+[23/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/radar_client.cpp.obj
+[24/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/radar_events.cpp.obj
+[25/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/radar_scan_probe.cpp.obj
+[26/47] Building CXX object CMakeFiles/Motor520.dir/Application/Src/vision.cpp.obj
+[27/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_display.cpp.obj
+[28/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_encoder.cpp.obj
+[29/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_gpio.cpp.obj
+[30/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_imu.cpp.obj
+[31/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_radar_uart.cpp.obj
+[32/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_stepper.cpp.obj
+[33/47] Building CXX object CMakeFiles/Motor520.dir/BSP/Src/bsp_uart.cpp.obj
+[34/47] Building CXX object CMakeFiles/Motor520.dir/Instance/Src/board.cpp.obj
+[35/47] Building CXX object CMakeFiles/Motor520.dir/Instance/Src/radar_board.cpp.obj
+[36/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/self_test.cpp.obj
+[37/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_algorithm.cpp.obj
+[38/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_gpio.cpp.obj
+[39/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_motion.cpp.obj
+[40/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_report.cpp.obj
+[41/47] Building CXX object CMakeFiles/Motor520.dir/SelfTest/Src/test_uart.cpp.obj
+[42/47] Building CXX object CMakeFiles/Motor520.dir/Tool/Src/radar_debug.cpp.obj
+[43/47] Building CXX object CMakeFiles/Motor520.dir/Tool/Src/vofa_plot.cpp.obj
+[44/47] Linking CXX executable Motor520.elf
+Memory region         Used Size  Region Size  %age Used
+             RAM:       22992 B       128 KB     17.54%
+          CCMRAM:           0 B        64 KB      0.00%
+           FLASH:       32036 B       512 KB      6.11%

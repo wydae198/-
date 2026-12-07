@@ -187,7 +187,9 @@ extern "C" void App_Init(void)
         s_radar.Init(kRadarNodeId);
         (void)s_radar.RequestSelectZone(static_cast<RadarZone>(kRadarZoneId));
 #if RADAR_SCAN_PROBE
-        s_radar_probe.Init(s_radar, s_radar_events, RadarDebug_PrintText);
+        /* 探测范围与扫描次数来自 app_config：只统计范围内目标，便于和卷尺对读数。 */
+        const RadarRange probe_range{kRadarProbeRangeMinMm, kRadarProbeRangeMaxMm};
+        s_radar_probe.Init(s_radar, s_radar_events, RadarDebug_PrintText, probe_range, kRadarProbeScanCount);
 #endif
     }
 #endif
@@ -252,4 +254,3 @@ extern "C" void App_ControlTaskLoop(void)
     }
 #endif
 }
-

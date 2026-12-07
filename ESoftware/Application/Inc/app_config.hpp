@@ -104,4 +104,20 @@ constexpr uint8_t kRadarZoneId = 1U;
 /** 雷达障碍结果的有效期，毫秒；超过就不该再拿来做避障决策。 */
 constexpr uint32_t kRadarResultMaxAgeMs = 1000U;
 
+/**
+ * 测距探针的探测范围，mm。只有落在这个闭区间内的障碍才计入 SUMMARY。
+ *
+ * 下限用来滤掉贴脸杂波，上限用来滤掉远处弱回波；实测时按场地尺寸调，
+ * 3000 mm 覆盖 25 格场地的大半个对角线。
+ */
+constexpr uint32_t kRadarProbeRangeMinMm = 100U;
+constexpr uint32_t kRadarProbeRangeMaxMm = 3000U;
+
+/**
+ * 测距探针的连续扫描次数；0 表示不限（持续测距，适合边移动物体边看数）。
+ *
+ * 单次扫描约十几秒（14 圈），调试时改成 0 会一直刷表；只想看一次就保持 1。
+ */
+constexpr uint32_t kRadarProbeScanCount = 1U;
+
 #endif // __APP_CONFIG_HPP
