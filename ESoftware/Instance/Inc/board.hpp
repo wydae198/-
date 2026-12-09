@@ -19,6 +19,7 @@
 #include "bsp_imu.hpp"
 #include "bsp_gpio.hpp"
 #include "bsp_stepper.hpp"
+#include "bsp_stepper_emmv5.hpp"
 #include "bsp_uart.hpp"
 #include "cmsis_os2.h"
 
@@ -53,6 +54,7 @@ constexpr uint8_t kWheelRightBack = 3U;  /**< 右后轮 */
 
 /** 底盘四个轮子的步进电机，索引见上。 */
 extern Stepper g_stepper[kWheelCount];
+extern EmmV5Stepper g_emmV5Stepper[kWheelCount];
 
 /** 底盘四个轮子的编码器，索引与 g_stepper 一一对应。 */
 extern Encoder g_encoder[kWheelCount];

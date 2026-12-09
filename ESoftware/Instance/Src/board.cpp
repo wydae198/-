@@ -49,7 +49,7 @@ Uart* const g_uarts[kUartCount] = {&g_uart, &g_vision_uart, &g_imu_uart};
  * 其余三行的定时器是 nullptr —— 上电会在 Init() 里 HardFault。这是有意的：
  * 宁可启动就崩，也不要用假引脚骗过编译。
  */
-
+/*------------------------------废弃------------------------------*/
 Stepper g_stepper[kWheelCount] = {
     /* 左前 */ {&htim2, TIM_CHANNEL_1, kTimApb1ClockHz, GPIOA, GPIO_PIN_4, GPIOA, GPIO_PIN_5, kStepperStepsPerRev},
     /* 右前 */ {nullptr, TIM_CHANNEL_1, kTimApb1ClockHz, GPIOE, GPIO_PIN_0, GPIOE, GPIO_PIN_1, kStepperStepsPerRev},
@@ -63,7 +63,13 @@ Encoder g_encoder[kWheelCount] = {
     /* 左后 */ {nullptr, kEncoderCountsPerRev, kEncoderLpfAlpha},
     /* 右后 */ {nullptr, kEncoderCountsPerRev, kEncoderLpfAlpha},
 };
-
+/*------------------------------废弃------------------------------*/
+EmmV5Stepper g_emmv5_stepper[kWheelCount] = {
+    {nullptr,nullptr,0U,0U},
+    {nullptr,nullptr,0U,0U},
+    {nullptr,nullptr,0U,0U},
+    {nullptr,nullptr,0U,0U},
+};
 /* ============================ 机械臂 ============================ */
 /*
  * 五个关节都还没配定时器，限位开关接哪个引脚也待定。
