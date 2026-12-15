@@ -6,14 +6,15 @@
  * 所以位置控制是「开环 + 回零」，不是闭环。
  */
 
-#ifndef __ARM_HPP
-#define __ARM_HPP
+#ifndef __DEVICE_ARM_HPP
+#define __DEVICE_ARM_HPP
 
 #include <cstdint>
 
 #include "board_config.hpp"
-#include "bsp_gpio.hpp"
-#include "bsp_stepper.hpp"
+
+class Stepper;  /**< BSP 步进驱动，定义在 bsp_stepper.hpp */
+class DigitalIn; /**< BSP 限位开关，定义在 bsp_gpio.hpp */
 
 /** 底座回转关节的下标。 */
 constexpr uint8_t kJointBase = 0U;
@@ -45,6 +46,7 @@ enum class ArmPose : uint8_t
     PlaceRing,    /**< 放到色环上 */
     PlaceCoarse,  /**< 放粗加工区 */
     PlaceProduct, /**< 放成品区 */
+    PlaceStack,   /**< 暂存区第二批物料码垛到第一批物料上 */
     Count,        /**< 哨兵，不是合法位姿 */
 };
 
@@ -120,4 +122,4 @@ private:
     bool settled_ = true;                 /**< 是否全部到位 */
 };
 
-#endif // __ARM_HPP
+#endif // __DEVICE_ARM_HPP

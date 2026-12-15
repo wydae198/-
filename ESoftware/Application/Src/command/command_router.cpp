@@ -1,9 +1,9 @@
 /**
- * @file    command.cpp
+ * @file    command/command_router.cpp
  * @brief   上位机命令的解析与分发。
  */
 
-#include "command.hpp"
+#include "command/command_router.hpp"
 
 #include <cstring>
 
@@ -66,28 +66,28 @@ bool CommandRouter::Parse(const Uart::Frame& frame, Command& command)
     }
 
     command = Command{}; /* 整条先归零，后面只填本帧真正带来的字段 */
-    command.type = static_cast<CmdId>(frame.data[0]);
+    command.type = static_cast<CommandId>(frame.data[0]);
 
     uint8_t count = 0U;
     switch (command.type)
     {
-    case CmdId::SetVelocity:
-    case CmdId::SetPose:
+    case CommandId::SetVelocity:
+    case CommandId::SetPose:
         count = 3U;
         break;
 
-    case CmdId::SetArmPose:
-    case CmdId::SetGripper:
+    case CommandId::SetArmPose:
+    case CommandId::SetGripper:
         count = 1U;
         break;
 
-    case CmdId::ResetPose:
-    case CmdId::SetLimits:
+    case CommandId::ResetPose:
+    case CommandId::SetLimits:
         count = 2U;
         break;
 
-    case CmdId::Stop:
-    case CmdId::StartMission:
+    case CommandId::Stop:
+    case CommandId::StartMission:
         count = 0U;
         break;
 
@@ -119,36 +119,41 @@ void CommandRouter::Apply(const Command& command)
 {
     switch (command.type)
     {
-    case CmdId::SetVelocity:
+    case CommandId::SetVelocity:
         chassis_.SetVelocity(Velocity{command.arg[0], command.arg[1], command.arg[2]});
         break;
 
-    case CmdId::SetPose:
+    case CommandId::SetPose:
         chassis_.SetTargetPose(Pose{command.arg[0], command.arg[1], command.arg[2]});
         break;
 
-    case CmdId::Stop:
+    case CommandId::Stop:
         chassis_.Stop();
         break;
 
-    case CmdId::StartMission:
+    case CommandId::StartMission:
         mission_.Start();
         break;
 
-    case CmdId::SetArmPose:
-        /* float → 枚举要两次转换：float 不能直接 static_cast 到枚举 */
-        arm_.Goto(static_cast<ArmPose>(static_cast<uint8_t>(command.arg[0])));
+    case CommandId::SetArmPose:
+        /* 先检查范围再转换：NaN、负数或越界值直接丢弃，
+         * 否则 PoseTable 会按越界下标取表，属于未定义行为。 */
+        if (command.arg[0] >= 0.0f &&
+            command.arg[0] < static_cast<float>(ArmPose::Count))
+        {
+            arm_.Goto(static_cast<ArmPose>(static_cast<uint8_t>(command.arg[0])));
+        }
         break;
 
-    case CmdId::SetGripper:
+    case CommandId::SetGripper:
         arm_.Gripper(command.arg[0]);
         break;
 
-    case CmdId::ResetPose:
+    case CommandId::ResetPose:
         chassis_.ResetPose(Pose{command.arg[0], command.arg[1], 0.0f});
         break;
 
-    case CmdId::SetLimits:
+    case CommandId::SetLimits:
         chassis_.SetLimits(command.arg[0], command.arg[1]);
         break;
     }

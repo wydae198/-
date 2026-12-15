@@ -8,17 +8,18 @@
  *       算里程计，以及比对指令速度判断是否失步 / 堵转。
  */
 
-#ifndef __CHASSIS_HPP
-#define __CHASSIS_HPP
+#ifndef __DEVICE_CHASSIS_HPP
+#define __DEVICE_CHASSIS_HPP
 
 #include <cstdint>
 
 #include "app_config.hpp"
 #include "board_config.hpp"
-#include "bsp_encoder.hpp"
-#include "bsp_stepper.hpp"
 #include "kinematics.hpp"
 #include "odometer.hpp"
+
+class Stepper; /**< BSP 步进驱动，定义在 bsp_stepper.hpp */
+class Encoder; /**< BSP 编码器，定义在 bsp_encoder.hpp */
 
 /**
  * @brief 麦轮底盘的统一接口。
@@ -142,4 +143,4 @@ private:
     bool stalled_ = false;       /**< 失步 / 堵转标志 */
 };
 
-#endif // __CHASSIS_HPP
+#endif // __DEVICE_CHASSIS_HPP

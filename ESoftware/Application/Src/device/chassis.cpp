@@ -3,11 +3,13 @@
  * @brief   底盘的拍内流程：采样 → 反算 → 限速 → 下发 → 积分。
  */
 
-#include "chassis.hpp"
+#include "device/chassis.hpp"
 
 #include <cmath>
 
 #include "app_config.hpp"
+#include "bsp_encoder.hpp"
+#include "bsp_stepper.hpp"
 
 /**
  * @brief 构造，只保存指针和机械尺寸，不碰硬件。

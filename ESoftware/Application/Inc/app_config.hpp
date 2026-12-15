@@ -87,8 +87,13 @@ constexpr float kGripCloseDeg = 90.0f;
 
 /* ============================ 视觉 ============================ */
 
-/** 任务码最大字符数（不含结尾 0）。 */
-constexpr uint8_t kTaskCodeMaxLen = 8U;
+/**
+ * 任务码最大字符数（不含结尾 0）。
+ *
+ * 任务码由四组三位数组成，组间用 '+' 连接，固定 15 个字符，例如
+ * "156+123+516+231"。旧值 8 放不下完整任务码，会让视觉/显示层截断。
+ */
+constexpr uint8_t kTaskCodeMaxLen = 15U;
 
 /** 超过这个时间没收到有效帧，视为视觉掉线，毫秒。 */
 constexpr uint32_t kVisionTimeoutMs = 500U;

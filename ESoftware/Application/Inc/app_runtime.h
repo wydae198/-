@@ -16,15 +16,15 @@ extern "C"
 #endif
 
     /**
- * @brief 创建队列、装配硬件、初始化各层对象。
- * @note 在 osKernelStart() 之前调用一次，因此里面不能有任何阻塞等待。
- */
+     * @brief 创建队列、装配硬件、初始化各层对象。
+     * @note 在 osKernelStart() 之前调用一次，因此里面不能有任何阻塞等待。
+     */
     void App_Init(void);
 
     /**
- * @brief 控制任务的循环体。
- * @note 由 CubeMX 生成的 motorTask 调用，内部自带 osDelayUntil，不会返回。
- */
+     * @brief 控制任务的循环体。
+     * @note 由 CubeMX 生成的 motorTask 调用，内部自带 osDelayUntil，不会返回。
+     */
     void App_ControlTaskLoop(void);
 
 #ifdef __cplusplus

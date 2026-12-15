@@ -3,11 +3,13 @@
  * @brief   机械臂的位置控制：目标角插值与到位判定。
  */
 
-#include "arm.hpp"
+#include "device/arm.hpp"
 
 #include <cmath>
 
 #include "app_config.hpp"
+#include "bsp_gpio.hpp"
+#include "bsp_stepper.hpp"
 
 /**
  * @brief 构造，只保存指针。
