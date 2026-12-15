@@ -3,7 +3,7 @@
  * @brief   视觉帧的收取与解析。
  */
 
-#include "vision.hpp"
+#include "device/vision.hpp"
 
 #include <cstring>
 

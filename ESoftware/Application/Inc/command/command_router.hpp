@@ -1,5 +1,5 @@
 /**
- * @file    command.hpp
+ * @file    command/command_router.hpp
  * @brief   上位机命令：串口收到的一帧 = 一个命令字 + 若干 float 参数。
  *
  * 这里只做「解析 + 分发」，不含任何业务逻辑。调车时用它在线改目标、
@@ -21,20 +21,20 @@
  *       参数不会越界，多发的会被忽略。
  */
 
-#ifndef __COMMAND_HPP
-#define __COMMAND_HPP
+#ifndef __COMMAND_ROUTER_HPP
+#define __COMMAND_ROUTER_HPP
 
 #include <cstdint>
 
-#include "arm.hpp"
 #include "bsp_uart.hpp"
-#include "chassis.hpp"
-#include "mission.hpp"
+#include "device/arm.hpp"
+#include "device/chassis.hpp"
+#include "mission/mission.hpp"
 
 /**
  * @brief 命令字。
  */
-enum class CmdId : uint8_t
+enum class CommandId : uint8_t
 {
     SetVelocity = 0x01U,  /**< 速度模式：直接给定车体速度 */
     SetPose = 0x02U,      /**< 位置模式：给定目标位姿 */
@@ -51,7 +51,7 @@ enum class CmdId : uint8_t
  */
 struct Command
 {
-    CmdId type = CmdId::Stop; /**< 命令字 */
+    CommandId type = CommandId::Stop; /**< 命令字 */
     float arg[3] = {};        /**< 参数，未用到的位置保持 0 */
 };
 
@@ -102,4 +102,4 @@ private:
     osMessageQueueId_t rx_queue_ = nullptr; /**< 命令队列，元素为 Uart::Frame */
 };
 
-#endif // __COMMAND_HPP
+#endif // __COMMAND_ROUTER_HPP

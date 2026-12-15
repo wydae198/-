@@ -6,51 +6,30 @@
  * 「看到之后怎么办」属于任务层。这样换视觉模块只改 `Parse()`。
  *
  * @note 帧格式 `0xAA 0x55 | TYPE | LEN | PAYLOAD | CRC16`，与上位机协议
- *       （`command.hpp`）是两条独立的线：这条是视觉模块 → 主控。
+ *       （`command/command_router.hpp`）是两条独立的线：这条是视觉模块 → 主控。
  */
 
-#ifndef __VISION_HPP
-#define __VISION_HPP
+#ifndef __DEVICE_VISION_HPP
+#define __DEVICE_VISION_HPP
 
 #include <cstdint>
 
 #include "app_config.hpp"
 #include "bsp_uart.hpp"
 #include "cmsis_os2.h"
-
-/**
- * @brief 物料颜色。
- */
-enum class TargetColor : uint8_t
-{
-    Unknown = 0U, /**< 还没识别出来 */
-    Red,          /**< 红 */
-    Green,        /**< 绿 */
-    Blue,         /**< 蓝 */
-};
-
-/**
- * @brief 物料形状。
- */
-enum class TargetShape : uint8_t
-{
-    Unknown = 0U, /**< 还没识别出来 */
-    Block,        /**< 方块 */
-    Cylinder,     /**< 圆柱 */
-    Ball,         /**< 球 */
-};
+#include "common/material.hpp"
 
 /**
  * @brief 一次识别结果。
  */
-struct Target
+struct VisionTarget
 {
-    int16_t x_mm = 0;                         /**< 相对车体横坐标，向右为正 */
-    int16_t y_mm = 0;                         /**< 相对车体纵坐标，向前为正 */
-    int16_t yaw_mdeg = 0;                     /**< 物料自身朝向，千分之一度 */
-    TargetColor color = TargetColor::Unknown; /**< 颜色 */
-    TargetShape shape = TargetShape::Unknown; /**< 形状 */
-    bool valid = false;                       /**< 本帧是否有效 */
+    int16_t x_mm = 0;                           /**< 相对车体横坐标，向右为正 */
+    int16_t y_mm = 0;                           /**< 相对车体纵坐标，向前为正 */
+    int16_t yaw_mdeg = 0;                       /**< 物料自身朝向，千分之一度 */
+    MaterialColor color = MaterialColor::Unknown; /**< 颜色（与任务码同一套编号） */
+    MaterialShape shape = MaterialShape::Unknown; /**< 形状 */
+    bool valid = false;                         /**< 本帧是否有效 */
 };
 
 /**
@@ -72,7 +51,7 @@ public:
     void Update(void);
 
     /** @brief 最近一次识别结果。 */
-    Target GetTarget(void) const { return target_; }
+    VisionTarget GetTarget(void) const { return target_; }
 
     /**
      * @brief 取视觉读到的任务码。
@@ -93,9 +72,9 @@ private:
     void Parse(const Uart::Frame& frame);
 
     osMessageQueueId_t rx_queue_ = nullptr;     /**< 接收队列，元素为 Uart::Frame */
-    Target target_{};                           /**< 最近的物料识别结果 */
+    VisionTarget target_{};                     /**< 最近的物料识别结果 */
     char task_code_[kTaskCodeMaxLen + 1U] = {}; /**< 任务码，ASCII，结尾补 0 */
     uint32_t last_rx_tick_ = 0U;                /**< 最近一次有效帧的时刻，tick */
 };
 
-#endif // __VISION_HPP
+#endif // __DEVICE_VISION_HPP
